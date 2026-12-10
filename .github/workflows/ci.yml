@@ -1,0 +1,69 @@
+name: Kargo Takip CI
+
+# Her push ve pull request'te GitHub'ın kendi sunucularında çalışır (yerelde kurulum gerektirmez).
+# Veritabanı kurum ağında olduğu için burada yalnız veritabanı gerektirmeyen birim testleri çalışır;
+# uçtan uca API testleri (Postman koleksiyonu) yerelde çalıştırılır.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:   # Actions sekmesinden elle de çalıştırılabilir
+
+jobs:
+
+  derleme-test:
+    name: Derle ve birim testlerini çalıştır
+    runs-on: windows-latest
+    steps:
+      - name: Kodu çek
+        uses: actions/checkout@v4
+
+      - name: MSBuild hazırla
+        uses: microsoft/setup-msbuild@v2
+
+      - name: NuGet hazırla
+        uses: nuget/setup-nuget@v2
+
+      - name: NuGet paketlerini geri yükle
+        run: nuget restore KargoTakipSistemi.sln
+
+      # GitHub'ın güncel Windows makinelerinde .NET 4.5.2 başvuru derlemeleri (targeting pack) kurulu değil.
+      # Microsoft'un resmi NuGet paketinden indirilir ve derleyiciye bu klasör gösterilir.
+      - name: .NET 4.5.2 başvuru derlemelerini indir
+        run: nuget install Microsoft.NETFramework.ReferenceAssemblies.net452 -Version 1.0.3 -ExcludeVersion -OutputDirectory "${{ runner.temp }}\ref"
+
+      - name: Derle (Release)
+        run: msbuild KargoTakipSistemi.sln /m /p:Configuration=Release /p:TargetFrameworkRootPath="${{ runner.temp }}\ref\Microsoft.NETFramework.ReferenceAssemblies.net452\build"
+
+      - name: Birim testlerini çalıştır
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vstest = & $vswhere -latest -products * -find "Common7\IDE\Extensions\TestPlatform\vstest.console.exe" | Select-Object -First 1
+          & $vstest "KargoTakip.Tests\bin\Release\KargoTakip.Tests.dll" /Logger:trx /ResultsDirectory:TestResults
+          exit $LASTEXITCODE
+
+      - name: Test sonuçlarını sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-sonuclari
+          path: TestResults
+
+  openapi:
+    name: OpenAPI dokümanını doğrula
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu çek
+        uses: actions/checkout@v4
+
+      - name: Python hazırla
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Doğrulayıcıyı kur
+        run: pip install openapi-spec-validator
+
+      - name: openapi.yaml'ı doğrula
+        run: openapi-spec-validator openapi.yaml
