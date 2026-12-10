@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ID="0d845888-cac8-4a88-bac3-fbd6b97a9a44" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="http://localhost:45039/PaketServis.svc" Protocol="http" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="PaketServis.xsd" MetadataType="Schema" ID="8a46cdb1-eec1-42f8-b45e-4b4838e61d61" SourceId="1" SourceUrl="http://localhost:45039/PaketServis.svc?xsd=xsd0" />
+    <MetadataFile FileName="PaketServis1.xsd" MetadataType="Schema" ID="fa6037d9-8fbe-4251-be3f-e6e29562134b" SourceId="1" SourceUrl="http://localhost:45039/PaketServis.svc?xsd=xsd1" />
+    <MetadataFile FileName="PaketServis.wsdl" MetadataType="Wsdl" ID="ad427102-d330-48ab-86ed-afc2c9215016" SourceId="1" SourceUrl="http://localhost:45039/PaketServis.svc?wsdl=wsdl0" />
+    <MetadataFile FileName="PaketServis1.wsdl" MetadataType="Wsdl" ID="9a2fa57a-0085-47d4-8edb-248e136fcec1" SourceId="1" SourceUrl="http://localhost:45039/PaketServis.svc?wsdl" />
+    <MetadataFile FileName="PaketServis.disco" MetadataType="Disco" ID="f33deae0-e35a-4316-9c09-adafae589da3" SourceId="1" SourceUrl="http://localhost:45039/PaketServis.svc?disco" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

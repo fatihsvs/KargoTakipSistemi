@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ID="d8ccf1fb-8ee5-4f3e-9959-4484ddb90734" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="http://localhost:45595/KargoServis.svc" Protocol="http" SourceId="1" />
+    <MetadataSource Address="http://localhost:45595/KargoServisV2.svc" Protocol="http" SourceId="2" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="KargoServis.wsdl" MetadataType="Wsdl" ID="03d7aba4-e358-4e8c-abd4-f24064cd9658" SourceId="1" SourceUrl="http://localhost:45595/KargoServis.svc?wsdl" />
+    <MetadataFile FileName="KargoServis1.xsd" MetadataType="Schema" ID="3a3504dd-2270-4615-8fb5-cd109cf1f304" SourceId="1" SourceUrl="http://localhost:45595/KargoServis.svc?xsd=xsd0" />
+    <MetadataFile FileName="KargoServis1.wsdl" MetadataType="Wsdl" ID="86587a90-c19e-45d5-b951-69eac374cddc" SourceId="1" SourceUrl="http://localhost:45595/KargoServis.svc?wsdl=wsdl0" />
+    <MetadataFile FileName="KargoServis.xsd" MetadataType="Schema" ID="1344ba9e-7320-4011-9144-9484bb57db2b" SourceId="1" SourceUrl="http://localhost:45595/KargoServis.svc?xsd=xsd1" />
+    <MetadataFile FileName="KargoServis.disco" MetadataType="Disco" ID="2a06e124-fa81-436e-85b6-8a4765495f5c" SourceId="1" SourceUrl="http://localhost:45595/KargoServis.svc?disco" />
+    <MetadataFile FileName="KargoServisV2.xsd" MetadataType="Schema" ID="470d7191-2fb9-4001-9f08-b68ba31ab053" SourceId="2" SourceUrl="http://localhost:45595/KargoServisV2.svc?xsd=xsd0" />
+    <MetadataFile FileName="KargoServisV21.xsd" MetadataType="Schema" ID="b63101a9-a46e-4f17-98de-8826365633c5" SourceId="2" SourceUrl="http://localhost:45595/KargoServisV2.svc?xsd=xsd1" />
+    <MetadataFile FileName="KargoServisV22.xsd" MetadataType="Schema" ID="443e3c13-6a23-4949-9c9a-e60eda97e9ff" SourceId="2" SourceUrl="http://localhost:45595/KargoServisV2.svc?xsd=xsd2" />
+    <MetadataFile FileName="KargoServisV2.wsdl" MetadataType="Wsdl" ID="1a6ed059-a719-4c11-afee-7b18b13f514a" SourceId="2" SourceUrl="http://localhost:45595/KargoServisV2.svc?wsdl=wsdl0" />
+    <MetadataFile FileName="KargoServisV21.wsdl" MetadataType="Wsdl" ID="e71f2af0-e9b5-40bc-8df1-47eb24a1dd3c" SourceId="2" SourceUrl="http://localhost:45595/KargoServisV2.svc?wsdl" />
+    <MetadataFile FileName="KargoServisV2.disco" MetadataType="Disco" ID="4bd040bd-d8ee-4fa2-a8f2-129929d120cf" SourceId="2" SourceUrl="http://localhost:45595/KargoServisV2.svc?disco" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

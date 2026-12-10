@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="http://kargoservice.com/v2" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:i0="http://tempuri.org/" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" name="KargoServisV2" targetNamespace="http://kargoservice.com/v2" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:import namespace="http://tempuri.org/" location="http://localhost:45595/KargoServisV2.svc?wsdl=wsdl0" />
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://kargoservice.com/v2/Imports">
+      <xsd:import schemaLocation="http://localhost:45595/KargoServisV2.svc?xsd=xsd0" namespace="http://kargoservice.com/v2" />
+      <xsd:import schemaLocation="http://localhost:45595/KargoServisV2.svc?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="http://localhost:45595/KargoServisV2.svc?xsd=xsd2" namespace="http://kargoservice.com/v1" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IKargoServisV2_KargoDurumSorgula_InputMessage">
+    <wsdl:part name="parameters" element="tns:KargoDurumSorgula" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KargoDurumSorgula_OutputMessage">
+    <wsdl:part name="parameters" element="tns:KargoDurumSorgulaResponse" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KargoListele_InputMessage">
+    <wsdl:part name="parameters" element="tns:KargoListele" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KargoListele_OutputMessage">
+    <wsdl:part name="parameters" element="tns:KargoListeleResponse" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KargoDurumGuncelle_InputMessage">
+    <wsdl:part name="parameters" element="tns:KargoDurumGuncelle" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KargoDurumGuncelle_OutputMessage">
+    <wsdl:part name="parameters" element="tns:KargoDurumGuncelleResponse" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KargoIptal_InputMessage">
+    <wsdl:part name="parameters" element="tns:KargoIptal" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KargoIptal_OutputMessage">
+    <wsdl:part name="parameters" element="tns:KargoIptalResponse" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_DurumGecmisiGetir_InputMessage">
+    <wsdl:part name="parameters" element="tns:DurumGecmisiGetir" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_DurumGecmisiGetir_OutputMessage">
+    <wsdl:part name="parameters" element="tns:DurumGecmisiGetirResponse" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KullaniciDogrula_InputMessage">
+    <wsdl:part name="parameters" element="tns:KullaniciDogrula" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KullaniciDogrula_OutputMessage">
+    <wsdl:part name="parameters" element="tns:KullaniciDogrulaResponse" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KargoOlusturV2_InputMessage">
+    <wsdl:part name="parameters" element="tns:KargoOlusturV2" />
+  </wsdl:message>
+  <wsdl:message name="IKargoServisV2_KargoOlusturV2_OutputMessage">
+    <wsdl:part name="parameters" element="tns:KargoOlusturV2Response" />
+  </wsdl:message>
+  <wsdl:portType name="IKargoServisV2">
+    <wsdl:operation name="KargoDurumSorgula">
+      <wsdl:input wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoDurumSorgula" message="tns:IKargoServisV2_KargoDurumSorgula_InputMessage" />
+      <wsdl:output wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoDurumSorgulaResponse" message="tns:IKargoServisV2_KargoDurumSorgula_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="KargoListele">
+      <wsdl:input wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoListele" message="tns:IKargoServisV2_KargoListele_InputMessage" />
+      <wsdl:output wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoListeleResponse" message="tns:IKargoServisV2_KargoListele_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="KargoDurumGuncelle">
+      <wsdl:input wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoDurumGuncelle" message="tns:IKargoServisV2_KargoDurumGuncelle_InputMessage" />
+      <wsdl:output wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoDurumGuncelleResponse" message="tns:IKargoServisV2_KargoDurumGuncelle_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="KargoIptal">
+      <wsdl:input wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoIptal" message="tns:IKargoServisV2_KargoIptal_InputMessage" />
+      <wsdl:output wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoIptalResponse" message="tns:IKargoServisV2_KargoIptal_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="DurumGecmisiGetir">
+      <wsdl:input wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/DurumGecmisiGetir" message="tns:IKargoServisV2_DurumGecmisiGetir_InputMessage" />
+      <wsdl:output wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/DurumGecmisiGetirResponse" message="tns:IKargoServisV2_DurumGecmisiGetir_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="KullaniciDogrula">
+      <wsdl:input wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KullaniciDogrula" message="tns:IKargoServisV2_KullaniciDogrula_InputMessage" />
+      <wsdl:output wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KullaniciDogrulaResponse" message="tns:IKargoServisV2_KullaniciDogrula_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="KargoOlusturV2">
+      <wsdl:input wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoOlusturV2" message="tns:IKargoServisV2_KargoOlusturV2_InputMessage" />
+      <wsdl:output wsaw:Action="http://kargoservice.com/v2/IKargoServisV2/KargoOlusturV2Response" message="tns:IKargoServisV2_KargoOlusturV2_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:service name="KargoServisV2">
+    <wsdl:port name="BasicHttpBinding_IKargoServisV2" binding="i0:BasicHttpBinding_IKargoServisV2">
+      <soap:address location="http://localhost:45595/KargoServisV2.svc" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

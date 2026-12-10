@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="http://paketservis.com/v1" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:i0="http://tempuri.org/" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" name="PaketServis" targetNamespace="http://paketservis.com/v1" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:import namespace="http://tempuri.org/" location="http://localhost:45039/PaketServis.svc?wsdl=wsdl0" />
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://paketservis.com/v1/Imports">
+      <xsd:import schemaLocation="http://localhost:45039/PaketServis.svc?xsd=xsd0" namespace="http://paketservis.com/v1" />
+      <xsd:import schemaLocation="http://localhost:45039/PaketServis.svc?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IPaketServis_KonumOlayiEkle_InputMessage">
+    <wsdl:part name="parameters" element="tns:KonumOlayiEkle" />
+  </wsdl:message>
+  <wsdl:message name="IPaketServis_KonumOlayiEkle_OutputMessage">
+    <wsdl:part name="parameters" element="tns:KonumOlayiEkleResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPaketServis_SonKonumuGetir_InputMessage">
+    <wsdl:part name="parameters" element="tns:SonKonumuGetir" />
+  </wsdl:message>
+  <wsdl:message name="IPaketServis_SonKonumuGetir_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SonKonumuGetirResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPaketServis_TumKonumlariGetir_InputMessage">
+    <wsdl:part name="parameters" element="tns:TumKonumlariGetir" />
+  </wsdl:message>
+  <wsdl:message name="IPaketServis_TumKonumlariGetir_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TumKonumlariGetirResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPaketServis_BarkodTarat_InputMessage">
+    <wsdl:part name="parameters" element="tns:BarkodTarat" />
+  </wsdl:message>
+  <wsdl:message name="IPaketServis_BarkodTarat_OutputMessage">
+    <wsdl:part name="parameters" element="tns:BarkodTaratResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPaketServis_GunlukIstatistik_InputMessage">
+    <wsdl:part name="parameters" element="tns:GunlukIstatistik" />
+  </wsdl:message>
+  <wsdl:message name="IPaketServis_GunlukIstatistik_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GunlukIstatistikResponse" />
+  </wsdl:message>
+  <wsdl:portType name="IPaketServis">
+    <wsdl:operation name="KonumOlayiEkle">
+      <wsdl:input wsaw:Action="http://paketservis.com/v1/IPaketServis/KonumOlayiEkle" message="tns:IPaketServis_KonumOlayiEkle_InputMessage" />
+      <wsdl:output wsaw:Action="http://paketservis.com/v1/IPaketServis/KonumOlayiEkleResponse" message="tns:IPaketServis_KonumOlayiEkle_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="SonKonumuGetir">
+      <wsdl:input wsaw:Action="http://paketservis.com/v1/IPaketServis/SonKonumuGetir" message="tns:IPaketServis_SonKonumuGetir_InputMessage" />
+      <wsdl:output wsaw:Action="http://paketservis.com/v1/IPaketServis/SonKonumuGetirResponse" message="tns:IPaketServis_SonKonumuGetir_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TumKonumlariGetir">
+      <wsdl:input wsaw:Action="http://paketservis.com/v1/IPaketServis/TumKonumlariGetir" message="tns:IPaketServis_TumKonumlariGetir_InputMessage" />
+      <wsdl:output wsaw:Action="http://paketservis.com/v1/IPaketServis/TumKonumlariGetirResponse" message="tns:IPaketServis_TumKonumlariGetir_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="BarkodTarat">
+      <wsdl:input wsaw:Action="http://paketservis.com/v1/IPaketServis/BarkodTarat" message="tns:IPaketServis_BarkodTarat_InputMessage" />
+      <wsdl:output wsaw:Action="http://paketservis.com/v1/IPaketServis/BarkodTaratResponse" message="tns:IPaketServis_BarkodTarat_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GunlukIstatistik">
+      <wsdl:input wsaw:Action="http://paketservis.com/v1/IPaketServis/GunlukIstatistik" message="tns:IPaketServis_GunlukIstatistik_InputMessage" />
+      <wsdl:output wsaw:Action="http://paketservis.com/v1/IPaketServis/GunlukIstatistikResponse" message="tns:IPaketServis_GunlukIstatistik_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:service name="PaketServis">
+    <wsdl:port name="BasicHttpBinding_IPaketServis" binding="i0:BasicHttpBinding_IPaketServis">
+      <soap:address location="http://localhost:45039/PaketServis.svc" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

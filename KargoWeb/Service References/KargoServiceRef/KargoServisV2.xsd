@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://kargoservice.com/v2" elementFormDefault="qualified" targetNamespace="http://kargoservice.com/v2" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://localhost:45595/KargoServisV2.svc?xsd=xsd2" namespace="http://kargoservice.com/v1" />
+  <xs:element name="KargoDurumSorgula">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="takipNo" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KargoDurumSorgulaResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q1="http://kargoservice.com/v1" minOccurs="0" name="KargoDurumSorgulaResult" nillable="true" type="q1:KargoDurumSonuc" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KargoListele">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="gondericiFirma" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KargoListeleResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q2="http://kargoservice.com/v1" minOccurs="0" name="KargoListeleResult" nillable="true" type="q2:ArrayOfKargoDurumSonuc" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KargoDurumGuncelle">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="takipNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="yeniDurum" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="aciklama" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KargoDurumGuncelleResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="KargoDurumGuncelleResult" type="xs:boolean" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KargoIptal">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="takipNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="iptalNedeni" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KargoIptalResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="KargoIptalResult" type="xs:boolean" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DurumGecmisiGetir">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="takipNo" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DurumGecmisiGetirResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q3="http://kargoservice.com/v1" minOccurs="0" name="DurumGecmisiGetirResult" nillable="true" type="q3:ArrayOfKargoDurumGecmis" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KullaniciDogrula">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="kullaniciAdi" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="sifre" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KullaniciDogrulaResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q4="http://kargoservice.com/v1" minOccurs="0" name="KullaniciDogrulaResult" nillable="true" type="q4:KullaniciDogrulamaSonuc" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="KargoOlusturV2">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="istek" nillable="true" type="tns:KargoOlusturIstekV2" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="KargoOlusturIstekV2">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AgirlikKg" type="xs:decimal" />
+      <xs:element minOccurs="0" name="AliciAdi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="AliciAdres" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="AliciTelefon" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeyanDegeri" type="xs:decimal" />
+      <xs:element minOccurs="0" name="GondericiAdi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="GondericiAdres" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="GondericiTelefon" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IcerikAciklama" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="KargoTuru" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OncelikliTeslimat" type="xs:boolean" />
+      <xs:element minOccurs="0" name="OzelTalimat" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SigortaTutari" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="KargoOlusturIstekV2" nillable="true" type="tns:KargoOlusturIstekV2" />
+  <xs:element name="KargoOlusturV2Response">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="KargoOlusturV2Result" nillable="true" type="tns:KargoOlusturSonucV2" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="KargoOlusturSonucV2">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Basarili" type="xs:boolean" />
+      <xs:element minOccurs="0" name="KargoUcreti" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Mesaj" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OncelikSeviyesi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SigortaPrimi" type="xs:decimal" />
+      <xs:element minOccurs="0" name="TahminiTeslimTarihi" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="TakipNo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ToplamUcret" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="KargoOlusturSonucV2" nillable="true" type="tns:KargoOlusturSonucV2" />
+</xs:schema>

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://iadeservice.com/v1" elementFormDefault="qualified" targetNamespace="http://iadeservice.com/v1" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="IadeBaslat">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="istek" nillable="true" type="tns:IadeBaslatIstek" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="IadeBaslatIstek">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="DenemeSayisi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IadeNedeni" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="KuriyeNotu" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TakipNo" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="IadeBaslatIstek" nillable="true" type="tns:IadeBaslatIstek" />
+  <xs:element name="IadeBaslatResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="IadeBaslatResult" nillable="true" type="tns:IadeBaslatSonuc" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="IadeBaslatSonuc">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Basarili" type="xs:boolean" />
+      <xs:element minOccurs="0" name="IadeNo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Mesaj" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TahminiGondericiIade" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="IadeBaslatSonuc" nillable="true" type="tns:IadeBaslatSonuc" />
+  <xs:element name="IadeDurumSorgula">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="iadeNo" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="IadeDurumSorgulaResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="IadeDurumSorgulaResult" nillable="true" type="tns:IadeDurumSonuc" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="IadeDurumSonuc">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="GuncelDurum" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IadeNedeni" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IadeNo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IadeTarihi" nillable="true" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="OlusturmaTarihi" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="TakipNo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Tamamlandi" type="xs:boolean" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="IadeDurumSonuc" nillable="true" type="tns:IadeDurumSonuc" />
+  <xs:element name="IadeDurumGuncelle">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="iadeNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="yeniDurum" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="aciklama" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="IadeDurumGuncelleResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="IadeDurumGuncelleResult" type="xs:boolean" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TumIadeleriListele">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TumIadeleriListeleResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="TumIadeleriListeleResult" nillable="true" type="tns:ArrayOfIadeDurumSonuc" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfIadeDurumSonuc">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="IadeDurumSonuc" nillable="true" type="tns:IadeDurumSonuc" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfIadeDurumSonuc" nillable="true" type="tns:ArrayOfIadeDurumSonuc" />
+  <xs:element name="TeslimDenemesiKaydet">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="istek" nillable="true" type="tns:TeslimDenemesiIstek" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="TeslimDenemesiIstek">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Konum" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="KuriyeAdi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Neden" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Sonuc" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TakipNo" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="TeslimDenemesiIstek" nillable="true" type="tns:TeslimDenemesiIstek" />
+  <xs:element name="TeslimDenemesiKaydetResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="TeslimDenemesiKaydetResult" type="xs:boolean" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TeslimDenemeleriniGetir">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="takipNo" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TeslimDenemeleriniGetirResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="TeslimDenemeleriniGetirResult" nillable="true" type="tns:ArrayOfTeslimDenemesi" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfTeslimDenemesi">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="TeslimDenemesi" nillable="true" type="tns:TeslimDenemesi" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfTeslimDenemesi" nillable="true" type="tns:ArrayOfTeslimDenemesi" />
+  <xs:complexType name="TeslimDenemesi">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="DenemeSay" type="xs:int" />
+      <xs:element minOccurs="0" name="KuriyeAdi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Neden" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Sonuc" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TakipNo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Tarih" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="TeslimDenemesi" nillable="true" type="tns:TeslimDenemesi" />
+  <xs:element name="IadeGeriAl">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="takipNo" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="neden" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="IadeGeriAlResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="IadeGeriAlResult" type="xs:boolean" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

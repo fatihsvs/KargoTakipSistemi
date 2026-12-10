@@ -1,0 +1,110 @@
+﻿@model List<KargoWeb.Helpers.LogSatiri>
+@{
+	ViewBag.Title = "Merkezi Loglar";
+	string ara = ViewBag.Ara as string;
+	string tarih = ViewBag.Tarih as string;
+	bool aramaVar = !string.IsNullOrWhiteSpace(ara);
+	var projeler = Model.Select(s => s.Servis).Distinct().ToList();
+	double? sureSn = Model.Count > 1 ? (Model[Model.Count - 1].Zaman - Model[0].Zaman).TotalSeconds : (double?)null;
+	Func<string, string> servisRengi = s =>
+		s == "KargoWeb" ? "#1a3a6b" :
+		s.StartsWith("KargoServis") ? "#2d6cdf" :
+		s == "PaketServis" ? "#1e8449" :
+		s == "IadeServis" ? "#d35400" : "#6c757d";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Merkezi Loglar</title>
+	<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+	<style>
+		body { background: #f4f6f9; font-family: 'Segoe UI',sans-serif; }
+		.navbar { background: #1a3a6b; border: none; }
+		.navbar-brand, .navbar-nav > li > a { color: #fff !important; }
+		.navbar-nav > li.active > a { background: #2d6cdf !important; font-weight: 700; border-radius: 4px; }
+		.log-kutu { background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.1); padding: 24px; margin-top: 24px; }
+		.log-tablo { font-size: 12.5px; }
+		.log-tablo th { background: #1a3a6b; color: #fff; }
+		.log-tablo td { vertical-align: top !important; }
+		.servis { display: inline-block; color: #fff; border-radius: 3px; padding: 2px 7px; font-size: 11px; font-weight: 600; }
+		.ozet { background: #eef4fd; border-left: 4px solid #2d6cdf; padding: 10px 14px; margin-bottom: 14px; border-radius: 0 4px 4px 0; }
+	</style>
+</head>
+<body>
+	@Html.Partial("_Menu", "Loglar")
+
+	<div class="container-fluid" style="max-width:1400px;">
+		<div class="log-kutu">
+			<h3 style="color:#1a3a6b;margin-top:0;">
+				<i class="fa fa-list-alt"></i> Merkezi Loglar
+				<small>KargoWeb, KargoService, PaketService, IadeService</small>
+			</h3>
+			<p class="text-muted small">Log klasörü: <code>@ViewBag.Klasor</code></p>
+
+			<form method="get" action="@Url.Action("Loglar", "Kargo")" class="form-inline" style="margin-bottom:16px;">
+				<input type="text" name="ara" value="@ara" class="form-control" style="width:360px;"
+					   placeholder="Korelasyon no, takip no ya da kelime" />
+				<input type="date" name="tarih" value="@tarih" class="form-control" />
+				<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Ara</button>
+				<a href="@Url.Action("Loglar", "Kargo")" class="btn btn-default">Temizle</a>
+			</form>
+
+			@if (aramaVar && Model.Count > 0) {
+				<div class="ozet">
+					<strong>"@ara"</strong> için <strong>@Model.Count</strong> satır bulundu.
+					Geçtiği projeler:
+					@foreach (var p in projeler) {
+						<span class="servis" style="background:@servisRengi(p);">@p</span>
+					}
+					@if (sureSn.HasValue) {
+						<span>&nbsp;· İlk ve son satır arası: <strong>@sureSn.Value.ToString("0.0") sn</strong></span>
+					}
+				</div>
+			} else if (!aramaVar) {
+				<p class="text-muted">Arama yapılmadı: seçilen günün <strong>son @Model.Count</strong> satırı gösteriliyor. Bir korelasyon numarasına tıklayınca o isteğin tüm izi listelenir.</p>
+			}
+
+			@if (Model.Count == 0) {
+				<div class="alert alert-warning">Bu gün için eşleşen log satırı yok.</div>
+			} else {
+				<div class="table-responsive">
+					<table class="table table-condensed table-hover log-tablo">
+						<thead>
+							<tr>
+								<th>Zaman</th>
+								<th>Seviye</th>
+								<th>Proje</th>
+								<th>Metot</th>
+								<th>Korelasyon no</th>
+								<th>Mesaj</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach (var l in Model) {
+								string sinif = l.Seviye == "ERROR" ? "danger" : l.Seviye == "WARN" ? "warning" : "";
+								<tr class="@sinif">
+									<td style="white-space:nowrap;">@l.Zaman.ToString("HH:mm:ss.fff")</td>
+									<td>@l.Seviye</td>
+									<td><span class="servis" style="background:@servisRengi(l.Servis);">@l.Servis</span></td>
+									<td><code>@l.Metot</code></td>
+									<td style="white-space:nowrap;">
+										<a href="@Url.Action("Loglar", "Kargo", new { ara = l.KorelasyonId, tarih = tarih })">@l.KorelasyonId</a>
+									</td>
+									<td>@l.Mesaj</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</div>
+	</div>
+
+	<footer style="background:#1a3a6b;color:#cdd8ef;text-align:center;padding:16px;margin-top:30px;">
+		<small>Kargo ve Paket Takip Sistemi 2026 - Admin Paneli</small>
+	</footer>
+</body>
+</html>

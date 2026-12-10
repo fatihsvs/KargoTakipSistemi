@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://paketservis.com/v1" elementFormDefault="qualified" targetNamespace="http://paketservis.com/v1" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="KonumOlayiEkle">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="olay" nillable="true" type="tns:KonumOlayi" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="KonumOlayi">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Aciklama" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Boylam" type="xs:double" />
+      <xs:element minOccurs="0" name="DepoKodu" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Enlem" type="xs:double" />
+      <xs:element minOccurs="0" name="Konum" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OlayTipi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OlayZamani" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="OperatorAdi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TakipNo" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="KonumOlayi" nillable="true" type="tns:KonumOlayi" />
+  <xs:element name="KonumOlayiEkleResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="KonumOlayiEkleResult" type="xs:boolean" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SonKonumuGetir">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="takipNo" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SonKonumuGetirResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="SonKonumuGetirResult" nillable="true" type="tns:PaketKonumSonuc" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="PaketKonumSonuc">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Aciklama" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Boylam" type="xs:double" />
+      <xs:element minOccurs="0" name="DepoKodu" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Enlem" type="xs:double" />
+      <xs:element minOccurs="0" name="Konum" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OlayTipi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OlayZamani" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="TakipNo" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="PaketKonumSonuc" nillable="true" type="tns:PaketKonumSonuc" />
+  <xs:element name="TumKonumlariGetir">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="takipNo" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TumKonumlariGetirResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="TumKonumlariGetirResult" nillable="true" type="tns:ArrayOfPaketKonumSonuc" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfPaketKonumSonuc">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="PaketKonumSonuc" nillable="true" type="tns:PaketKonumSonuc" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfPaketKonumSonuc" nillable="true" type="tns:ArrayOfPaketKonumSonuc" />
+  <xs:element name="BarkodTarat">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="barkod" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="depoKodu" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="operatorAdi" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="BarkodTaratResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="BarkodTaratResult" type="xs:boolean" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GunlukIstatistik">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="tarih" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GunlukIstatistikResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="GunlukIstatistikResult" nillable="true" type="tns:ArrayOfPaketIstatistik" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfPaketIstatistik">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="PaketIstatistik" nillable="true" type="tns:PaketIstatistik" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfPaketIstatistik" nillable="true" type="tns:ArrayOfPaketIstatistik" />
+  <xs:complexType name="PaketIstatistik">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Adet" type="xs:int" />
+      <xs:element minOccurs="0" name="DepoKodu" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Durum" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="PaketIstatistik" nillable="true" type="tns:PaketIstatistik" />
+</xs:schema>

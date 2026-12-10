@@ -1,0 +1,51 @@
+﻿@{
+	ViewBag.Title = "Yetkisiz Erişim";
+	var kimlik = User as System.Security.Claims.ClaimsPrincipal;
+	var rolClaim = kimlik != null ? kimlik.FindFirst(System.Security.Claims.ClaimTypes.Role) : null;
+	string mevcutRol = rolClaim != null ? rolClaim.Value : "-";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Yetkisiz Erişim</title>
+	<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+	<style>
+		body { background: #f4f6f9; font-family: 'Segoe UI',sans-serif; }
+		.navbar { background: #1a3a6b; border: none; }
+		.navbar-brand, .navbar-nav > li > a { color: #fff !important; }
+		.yetki-kutu {
+			background: #fff;
+			border-radius: 8px;
+			box-shadow: 0 2px 10px rgba(0,0,0,.1);
+			padding: 40px;
+			margin-top: 40px;
+			text-align: center;
+		}
+		.yetki-kod { font-size: 4em; font-weight: 700; color: #c0392b; line-height: 1; }
+		.yetki-tablo { max-width: 460px; margin: 24px auto 28px; text-align: left; }
+	</style>
+</head>
+<body>
+	@Html.Partial("_Menu", "")
+	<div class="container" style="max-width:720px;">
+		<div class="yetki-kutu">
+			<div class="yetki-kod"><i class="fa fa-ban"></i> 403</div>
+			<h2 style="color:#1a3a6b;">Bu sayfaya erişim yetkiniz yok</h2>
+			<p class="text-muted">Giriş yaptınız, ancak rolünüz bu işlem için yeterli değil.</p>
+			<table class="table table-condensed yetki-tablo">
+				<tr><th>Kullanıcı</th><td>@User.Identity.Name</td></tr>
+				<tr><th>Rolünüz</th><td><span class="label label-default">@mevcutRol</span></td></tr>
+				<tr><th>Gereken rol</th><td><span class="label label-danger">@ViewData["GerekenRol"]</span></td></tr>
+				<tr><th>İstenen adres</th><td><code>@ViewData["IstenenAdres"]</code></td></tr>
+			</table>
+			<a href="@Url.Action("Index","Kargo")" class="btn btn-primary"><i class="fa fa-home"></i> Anasayfaya Dön</a>
+		</div>
+	</div>
+	<footer style="background:#1a3a6b;color:#cdd8ef;text-align:center;padding:16px;margin-top:30px;">
+		<small>Kargo ve Paket Takip Sistemi 2026</small>
+	</footer>
+</body>
+</html>

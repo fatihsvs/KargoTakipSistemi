@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="http://iadeservice.com/v1" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:i0="http://tempuri.org/" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" name="IadeServis" targetNamespace="http://iadeservice.com/v1" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:import namespace="http://tempuri.org/" location="http://localhost:45264/IadeServis.svc?wsdl=wsdl0" />
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://iadeservice.com/v1/Imports">
+      <xsd:import schemaLocation="http://localhost:45264/IadeServis.svc?xsd=xsd0" namespace="http://iadeservice.com/v1" />
+      <xsd:import schemaLocation="http://localhost:45264/IadeServis.svc?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IIadeServis_IadeBaslat_InputMessage">
+    <wsdl:part name="parameters" element="tns:IadeBaslat" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_IadeBaslat_OutputMessage">
+    <wsdl:part name="parameters" element="tns:IadeBaslatResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_IadeDurumSorgula_InputMessage">
+    <wsdl:part name="parameters" element="tns:IadeDurumSorgula" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_IadeDurumSorgula_OutputMessage">
+    <wsdl:part name="parameters" element="tns:IadeDurumSorgulaResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_IadeDurumGuncelle_InputMessage">
+    <wsdl:part name="parameters" element="tns:IadeDurumGuncelle" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_IadeDurumGuncelle_OutputMessage">
+    <wsdl:part name="parameters" element="tns:IadeDurumGuncelleResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_TumIadeleriListele_InputMessage">
+    <wsdl:part name="parameters" element="tns:TumIadeleriListele" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_TumIadeleriListele_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TumIadeleriListeleResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_TeslimDenemesiKaydet_InputMessage">
+    <wsdl:part name="parameters" element="tns:TeslimDenemesiKaydet" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_TeslimDenemesiKaydet_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TeslimDenemesiKaydetResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_TeslimDenemeleriniGetir_InputMessage">
+    <wsdl:part name="parameters" element="tns:TeslimDenemeleriniGetir" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_TeslimDenemeleriniGetir_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TeslimDenemeleriniGetirResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_IadeGeriAl_InputMessage">
+    <wsdl:part name="parameters" element="tns:IadeGeriAl" />
+  </wsdl:message>
+  <wsdl:message name="IIadeServis_IadeGeriAl_OutputMessage">
+    <wsdl:part name="parameters" element="tns:IadeGeriAlResponse" />
+  </wsdl:message>
+  <wsdl:portType name="IIadeServis">
+    <wsdl:operation name="IadeBaslat">
+      <wsdl:input wsaw:Action="http://iadeservice.com/v1/IIadeServis/IadeBaslat" message="tns:IIadeServis_IadeBaslat_InputMessage" />
+      <wsdl:output wsaw:Action="http://iadeservice.com/v1/IIadeServis/IadeBaslatResponse" message="tns:IIadeServis_IadeBaslat_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="IadeDurumSorgula">
+      <wsdl:input wsaw:Action="http://iadeservice.com/v1/IIadeServis/IadeDurumSorgula" message="tns:IIadeServis_IadeDurumSorgula_InputMessage" />
+      <wsdl:output wsaw:Action="http://iadeservice.com/v1/IIadeServis/IadeDurumSorgulaResponse" message="tns:IIadeServis_IadeDurumSorgula_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="IadeDurumGuncelle">
+      <wsdl:input wsaw:Action="http://iadeservice.com/v1/IIadeServis/IadeDurumGuncelle" message="tns:IIadeServis_IadeDurumGuncelle_InputMessage" />
+      <wsdl:output wsaw:Action="http://iadeservice.com/v1/IIadeServis/IadeDurumGuncelleResponse" message="tns:IIadeServis_IadeDurumGuncelle_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TumIadeleriListele">
+      <wsdl:input wsaw:Action="http://iadeservice.com/v1/IIadeServis/TumIadeleriListele" message="tns:IIadeServis_TumIadeleriListele_InputMessage" />
+      <wsdl:output wsaw:Action="http://iadeservice.com/v1/IIadeServis/TumIadeleriListeleResponse" message="tns:IIadeServis_TumIadeleriListele_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TeslimDenemesiKaydet">
+      <wsdl:input wsaw:Action="http://iadeservice.com/v1/IIadeServis/TeslimDenemesiKaydet" message="tns:IIadeServis_TeslimDenemesiKaydet_InputMessage" />
+      <wsdl:output wsaw:Action="http://iadeservice.com/v1/IIadeServis/TeslimDenemesiKaydetResponse" message="tns:IIadeServis_TeslimDenemesiKaydet_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TeslimDenemeleriniGetir">
+      <wsdl:input wsaw:Action="http://iadeservice.com/v1/IIadeServis/TeslimDenemeleriniGetir" message="tns:IIadeServis_TeslimDenemeleriniGetir_InputMessage" />
+      <wsdl:output wsaw:Action="http://iadeservice.com/v1/IIadeServis/TeslimDenemeleriniGetirResponse" message="tns:IIadeServis_TeslimDenemeleriniGetir_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="IadeGeriAl">
+      <wsdl:input wsaw:Action="http://iadeservice.com/v1/IIadeServis/IadeGeriAl" message="tns:IIadeServis_IadeGeriAl_InputMessage" />
+      <wsdl:output wsaw:Action="http://iadeservice.com/v1/IIadeServis/IadeGeriAlResponse" message="tns:IIadeServis_IadeGeriAl_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:service name="IadeServis">
+    <wsdl:port name="BasicHttpBinding_IIadeServis" binding="i0:BasicHttpBinding_IIadeServis">
+      <soap:address location="http://localhost:45264/IadeServis.svc" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

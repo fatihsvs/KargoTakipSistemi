@@ -1,0 +1,382 @@
+﻿@model KargoWeb.Controllers.KargoOlusturViewModel
+@{
+	ViewBag.Title = "Yeni Kargo Oluştur";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>@ViewBag.Title</title>
+	<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+	<style>
+		body {
+			background: #f4f6f9;
+			font-family: 'Segoe UI',sans-serif;
+		}
+
+		.navbar {
+			background: #1a3a6b;
+			border: none;
+		}
+
+		.navbar-brand, .navbar-nav > li > a {
+			color: #fff !important;
+		}
+
+		.form-card {
+			background: #fff;
+			border-radius: 8px;
+			box-shadow: 0 2px 10px rgba(0,0,0,.1);
+			padding: 30px 36px;
+			margin-top: 30px;
+		}
+
+		.section-head {
+			color: #1a3a6b;
+			border-bottom: 2px solid #2d6cdf;
+			padding-bottom: 8px;
+			margin-bottom: 20px;
+			font-weight: 700;
+		}
+
+		label {
+			font-weight: 600;
+			color: #444;
+		}
+
+		/* V2 kutusu */
+		.v2-panel {
+			background: #f0f6ff;
+			border: 1px solid #2d6cdf;
+			border-radius: 6px;
+			padding: 20px 24px;
+			margin-top: 10px;
+			display: none;
+		}
+
+			.v2-panel.visible {
+				display: block;
+			}
+
+		.v2-badge {
+			display: inline-block;
+			background: #2d6cdf;
+			color: #fff;
+			font-size: 11px;
+			font-weight: 700;
+			padding: 2px 8px;
+			border-radius: 10px;
+			margin-left: 8px;
+			vertical-align: middle;
+		}
+
+		/* Ücret hesaplama (serverless) */
+		.ucret-kutu {
+			background: #fffaf0;
+			border: 1px dashed #f0ad4e;
+			border-radius: 6px;
+			padding: 16px 20px;
+			margin-top: 16px;
+		}
+
+			.ucret-kutu .alert {
+				margin: 12px 0 0 0;
+			}
+
+		.v2-info {
+			background: #e8f0fe;
+			border-left: 4px solid #2d6cdf;
+			padding: 10px 14px;
+			margin-bottom: 16px;
+			border-radius: 0 4px 4px 0;
+			font-size: 13px;
+			color: #1a3a6b;
+		}
+	</style>
+</head>
+<body>
+	@Html.Partial("_Menu", "KargoOlustur")
+	<div class="container">
+		<div class="form-card">
+			<h2 style="color:#1a3a6b;margin-bottom:28px;">
+				<i class="fa fa-send"></i> Yeni Kargo Kaydı
+			</h2>
+			@Html.ValidationSummary(false, "", new { @class = "alert alert-danger" })
+			@using (Html.BeginForm("KargoOlustur", "Kargo", FormMethod.Post)) {
+				@Html.AntiForgeryToken()
+
+
+
+			<!-- GÖNDERİCİ BİLGİLERİ -->
+				<h4 class="section-head"><i class="fa fa-user"></i> Gönderici Bilgileri</h4>
+				<div class="row">
+					<div class="col-md-4">
+						<div class="form-group">
+							@Html.LabelFor(m => m.GondericiAdi, "Gönderici Adı")
+							@Html.TextBoxFor(m => m.GondericiAdi,
+				new { @class = "form-control", placeholder = "Ad Soyad / Firma Adı" })
+							@Html.ValidationMessageFor(m => m.GondericiAdi, "", new { @class = "text-danger" })
+						</div>
+					</div>
+					<div class="col-md-5">
+						<div class="form-group">
+							@Html.LabelFor(m => m.GondericiAdres, "Gönderici Adresi")
+							@Html.TextBoxFor(m => m.GondericiAdres,
+				new { @class = "form-control", placeholder = "Tam adres" })
+							@Html.ValidationMessageFor(m => m.GondericiAdres, "", new { @class = "text-danger" })
+						</div>
+					</div>
+					<div class="col-md-3">
+						<div class="form-group">
+							@Html.LabelFor(m => m.GondericiTelefon, "Telefon")
+							@Html.TextBoxFor(m => m.GondericiTelefon,
+				new { @class = "form-control", placeholder = "0555 000 00 00" })
+						</div>
+					</div>
+				</div>
+
+
+
+			<!-- ALICI BİLGİLERİ -->
+				<h4 class="section-head"><i class="fa fa-map-marker"></i> Alıcı Bilgileri</h4>
+				<div class="row">
+					<div class="col-md-4">
+						<div class="form-group">
+							@Html.LabelFor(m => m.AliciAdi, "Alıcı Adı")
+							@Html.TextBoxFor(m => m.AliciAdi,
+				new { @class = "form-control", placeholder = "Ad Soyad" })
+							@Html.ValidationMessageFor(m => m.AliciAdi, "", new { @class = "text-danger" })
+						</div>
+					</div>
+					<div class="col-md-5">
+						<div class="form-group">
+							@Html.LabelFor(m => m.AliciAdres, "Alıcı Adresi")
+							@Html.TextBoxFor(m => m.AliciAdres,
+				new { @class = "form-control", placeholder = "Teslimat adresi" })
+							@Html.ValidationMessageFor(m => m.AliciAdres, "", new { @class = "text-danger" })
+						</div>
+					</div>
+					<div class="col-md-3">
+						<div class="form-group">
+							@Html.LabelFor(m => m.AliciTelefon, "Telefon")
+							@Html.TextBoxFor(m => m.AliciTelefon,
+				new { @class = "form-control", placeholder = "0555 000 00 00" })
+						</div>
+					</div>
+				</div>
+
+
+
+			<!-- KARGO BİLGİLERİ -->
+				<h4 class="section-head"><i class="fa fa-cube"></i> Kargo Detayları</h4>
+				<div class="row">
+					<div class="col-md-3">
+						<div class="form-group">
+							@Html.LabelFor(m => m.AgirlikKg, "Ağırlık (kg)")
+							@Html.TextBoxFor(m => m.AgirlikKg,
+				new { @class = "form-control", placeholder = "örn: 0,5" })
+							@Html.ValidationMessageFor(m => m.AgirlikKg, "", new { @class = "text-danger" })
+						</div>
+					</div>
+					<div class="col-md-3">
+						<div class="form-group">
+							@Html.LabelFor(m => m.BeyanDegeri, "Beyan Değeri (₺)")
+							@Html.TextBoxFor(m => m.BeyanDegeri,
+				new {
+					@class = "form-control",
+					placeholder = "0.00",
+					type = "number",
+					step = "0.01",
+					min = "0"
+				})
+						</div>
+					</div>
+					<div class="col-md-3">
+						<div class="form-group">
+							@Html.LabelFor(m => m.KargoTuru, "Kargo Türü")
+							@Html.DropDownListFor(m => m.KargoTuru,
+				new SelectList(new[] {
+					new { V="STANDART", T="Standart (3 gün)" },
+					new { V="HIZLI",    T="Hızlı (1 gün)" },
+					new { V="GECE",     T="Gece Teslimat (Bugün)" }
+				}, "V", "T"),
+				new { @class = "form-control" })
+						</div>
+					</div>
+					<div class="col-md-3">
+						<div class="form-group">
+							@Html.LabelFor(m => m.IcerikAciklama, "İçerik Açıklaması")
+							@Html.TextBoxFor(m => m.IcerikAciklama,
+				new { @class = "form-control", placeholder = "Kitap, elektronik…" })
+						</div>
+					</div>
+				</div>
+
+
+
+			<!-- GELİŞMİŞ SEÇENEKLER (V2) -->
+				<h4 class="section-head">
+					<i class="fa fa-shield"></i> Gelişmiş Seçenekler
+					<span class="v2-badge">V2</span>
+				</h4>
+				<div class="v2-info">
+					<i class="fa fa-info-circle"></i>
+					Sigorta tutarı girerseniz veya öncelikli teslimat seçerseniz sistem otomatik olarak
+					<strong>Servis V2</strong>'yi kullanır. Aksi halde standart servis kullanılır.
+				</div>
+				<div class="row">
+					<div class="col-md-4">
+						<div class="form-group">
+							<label>Sigorta Tutarı (₺)</label>
+							@Html.TextBoxFor(m => m.SigortaTutari,
+				new {
+					@class = "form-control",
+					id = "SigortaTutari",
+					placeholder = "0.00 — boş bırakılabilir",
+					type = "number",
+					step = "0.01",
+					min = "0"
+				})
+							<small class="text-muted">Prim: tutarın %0.5'i hesaplanır</small>
+						</div>
+					</div>
+					<div class="col-md-4">
+						<div class="form-group">
+							<label>&nbsp;</label>
+							<div class="checkbox" style="margin-top:6px;">
+								<label>
+									@Html.CheckBoxFor(m => m.OncelikliTeslimat, new { id = "OncelikliTeslimat" })
+									<strong>Öncelikli Teslimat</strong>
+									<small class="text-muted">(+%50 ücret, 4 saat içinde)</small>
+								</label>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4" id="ozelTalimatKutu" style="display:none;">
+						<div class="form-group">
+							<label>Özel Talimat</label>
+							@Html.TextBoxFor(m => m.OzelTalimat,
+				new { @class = "form-control", placeholder = "Kapıya bırak, komşuya ver…" })
+						</div>
+					</div>
+				</div>
+
+
+
+			<!-- V2 aktif göstergesi -->
+				<div id="v2Gostergesi" class="v2-panel">
+					<i class="fa fa-check-circle" style="color:#2d6cdf;"></i>
+					<strong>Servis V2 aktif</strong> — Bu kargo gelişmiş servis üzerinden oluşturulacak.
+					<span id="v2UcretBilgi" style="margin-left:12px;color:#555;"></span>
+				</div>
+
+
+
+			<!-- ÜCRET HESAPLA (serverless fonksiyon) -->
+				<div class="ucret-kutu">
+					<button type="button" id="ucretHesaplaBtn" class="btn btn-warning">
+						<i class="fa fa-calculator"></i> Ücret Hesapla
+					</button>
+					<small class="text-muted" style="margin-left:8px;">
+						Hesaplamayı API Gateway üzerinden <strong>serverless fonksiyon</strong> (Cloudflare Workers) yapar.
+					</small>
+					<div id="ucretSonuc" style="display:none;"></div>
+				</div>
+
+
+
+				<hr />
+				<button type="submit" class="btn btn-primary btn-lg">
+					<i class="fa fa-check"></i> Kargo Oluştur
+				</button>
+				@Html.ActionLink("İptal", "Index", "Kargo", null, new { @class = "btn btn-default btn-lg" })
+			}
+		</div>
+	</div>
+	<footer style="background:#1a3a6b;color:#cdd8ef;text-align:center;padding:16px;margin-top:30px;">
+		<small>Kargo ve Paket Takip Sistemi &copy; 2026</small>
+	</footer>
+	<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+	<script>
+		function v2Kontrol() {
+			var sigorta = parseFloat($('#SigortaTutari').val()) || 0;
+			var oncelikli = $('#OncelikliTeslimat').is(':checked');
+			var v2Aktif = sigorta > 0 || oncelikli;
+
+			if (v2Aktif) {
+				$('#v2Gostergesi').addClass('visible');
+				if (sigorta > 0) {
+					var prim = (sigorta * 0.005).toFixed(2);
+					$('#v2UcretBilgi').text('Sigorta primi: ' + prim + ' TL');
+				} else {
+					$('#v2UcretBilgi').text('');
+				}
+			} else {
+				$('#v2Gostergesi').removeClass('visible');
+				$('#v2UcretBilgi').text('');
+			}
+
+			// Özel talimat kutusunu göster/gizle
+			if (oncelikli) {
+				$('#ozelTalimatKutu').show();
+			} else {
+				$('#ozelTalimatKutu').hide();
+			}
+		}
+
+		$('#SigortaTutari').on('input', v2Kontrol);
+		$('#OncelikliTeslimat').on('change', v2Kontrol);
+
+		// ── Ücret hesapla: tarayıcı -> API Gateway (/api/v1/ucret-hesapla) -> serverless fonksiyon ──
+		function guvenli(metin) {
+			return $('<div/>').text(metin == null ? '' : String(metin)).html();
+		}
+
+		function para(sayi) {
+			return Number(sayi).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+		}
+
+		$('#ucretHesaplaBtn').on('click', function () {
+			var dugme = $(this), kutu = $('#ucretSonuc');
+			var sorgu = $.param({
+				agirlikKg: $('#AgirlikKg').val(),
+				kargoTuru: $('#KargoTuru').val(),
+				oncelikli: $('#OncelikliTeslimat').is(':checked'),
+				sigortaTutari: $('#SigortaTutari').val() || '0'
+			});
+
+			dugme.prop('disabled', true);
+			kutu.attr('class', 'alert alert-info').html('<i class="fa fa-spinner fa-spin"></i> Hesaplanıyor…').show();
+
+			$.ajax({ url: '@Url.Content("~/api/v1/ucret-hesapla")?' + sorgu, dataType: 'json', cache: false })
+				.done(function (d) {
+					var html = '<strong>Kargo ücreti:</strong> ' + para(d.kargoUcreti);
+					if (d.sigortaPrimi > 0) html += ' &nbsp;·&nbsp; <strong>Sigorta primi:</strong> ' + para(d.sigortaPrimi);
+					html += ' &nbsp;·&nbsp; <strong>Toplam:</strong> ' + para(d.toplamUcret)
+						+ ' &nbsp;·&nbsp; <strong>Tahmini teslim:</strong> ' + guvenli(d.tahminiTeslim)
+						+ '<br /><small class="text-muted">Hesaplayan: ' + guvenli(d.hesaplayan)
+						+ ' &nbsp;·&nbsp; Korelasyon no: ' + guvenli(d.korelasyonId) + '</small>';
+					kutu.attr('class', 'alert alert-success').html(html);
+				})
+				.fail(function (x) {
+					var mesaj = 'Ücret hesaplanamadı.';
+					try {
+						var j = JSON.parse(x.responseText);
+						if (j && j.hata) {
+							mesaj = j.hata.mesaj;
+							if ($.isArray(j.hata.detaylar))
+								mesaj += ' ' + $.map(j.hata.detaylar, function (d) { return d.mesaj; }).join(' ');
+						}
+					} catch (e) { }
+					kutu.attr('class', 'alert alert-danger').text(mesaj);
+				})
+				.always(function () {
+					dugme.prop('disabled', false);
+				});
+		});
+	</script>
+</body>
+</html>

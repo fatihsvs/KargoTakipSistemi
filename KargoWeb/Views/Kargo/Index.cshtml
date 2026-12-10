@@ -1,0 +1,199 @@
+﻿@{
+	ViewBag.Title = "Kargo ve Paket Takip Sistemi";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>@ViewBag.Title</title>
+	<!-- Bootstrap 3.3.7 — .NET 4.5 / VS2015 uyumlu -->
+	<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+	<style>
+		body {
+			background: #f4f6f9;
+			font-family: 'Segoe UI', sans-serif;
+		}
+
+		.hero {
+			background: linear-gradient(135deg, #1a3a6b 0%, #2d6cdf 100%);
+			color: #fff;
+			padding: 60px 0 40px;
+			text-align: center;
+		}
+
+			.hero h1 {
+				font-size: 2.4em;
+				font-weight: 700;
+				margin-bottom: 10px;
+			}
+
+			.hero p {
+				font-size: 1.1em;
+				opacity: .85;
+			}
+
+		.search-box {
+			max-width: 580px;
+			margin: 30px auto 0;
+		}
+
+			.search-box .form-control {
+				height: 48px;
+				font-size: 1.1em;
+				border-radius: 4px 0 0 4px;
+			}
+
+			.search-box .btn, .search-box input[type=submit] {
+				height: 48px;
+				border-radius: 0 4px 4px 0;
+				background: #f0a500;
+				border-color: #e09500;
+				color: #fff;
+				font-weight: 600;
+				font-size: 1em;
+				padding: 0 24px;
+			}
+
+		.feature-card {
+			background: #fff;
+			border-radius: 8px;
+			box-shadow: 0 2px 8px rgba(0,0,0,.08);
+			padding: 28px 20px;
+			margin-bottom: 20px;
+			text-align: center;
+		}
+
+			.feature-card i {
+				font-size: 2.4em;
+				color: #2d6cdf;
+				margin-bottom: 14px;
+			}
+
+			.feature-card h4 {
+				font-weight: 600;
+				margin-bottom: 8px;
+			}
+
+		.section-title {
+			font-size: 1.6em;
+			font-weight: 700;
+			color: #1a3a6b;
+			margin: 40px 0 20px;
+			text-align: center;
+		}
+
+		.status-badge {
+			display: inline-block;
+			padding: 4px 12px;
+			border-radius: 12px;
+			font-size: .85em;
+			font-weight: 600;
+		}
+
+		.navbar-brand img {
+			height: 30px;
+			margin-right: 8px;
+		}
+
+		.navbar {
+			background: #1a3a6b;
+			border: none;
+		}
+
+		.navbar-brand, .navbar-nav > li > a {
+			color: #fff !important;
+		}
+
+			.navbar-nav > li > a:hover {
+				background: rgba(255,255,255,.15) !important;
+			}
+	</style>
+</head>
+<body>
+	<!-- NAVİGASYON -->
+	@Html.Partial("_Menu", "Index")
+	<!-- HERO -->
+	<div class="hero">
+		<div class="container">
+			<h1><i class="fa fa-cube"></i> Kargo &amp; Paket Takip</h1>
+			<p>Kargonuzun bulunduğu konumu ve durum geçmişini anında görün.</p>
+			<!-- TAKİP SORGULAMA FORMU -->
+			@using (Html.BeginForm("Takip", "Kargo", FormMethod.Get, new { style = "display:block;width:100%;text-align:center;" })) {
+				<div style="display:flex;justify-content:center;width:100%;max-width:580px;margin:30px auto 0;text-align:left;">
+					<input type="text" name="takipNo"
+						   style="flex:1;min-width:0;max-width:none;height:48px;font-size:1.1em;padding:0 16px;border:none;border-radius:4px 0 0 4px;outline:none;color:#333;"
+						   placeholder="Takip numaranızı girin, örn: KRG-261006-12345"
+						   value="@Request.QueryString["takipNo"]" required />
+					<button type="submit"
+							style="height:48px;background:#f0a500;color:#fff;border:none;padding:0 28px;font-size:1.1em;font-weight:700;border-radius:0 4px 4px 0;cursor:pointer;">
+						Sorgula
+					</button>
+				</div>
+			}
+		</div>
+	</div>
+	<!-- ÖZELLİKLER -->
+	<div class="container">
+		<div class="section-title">Neler Yapabilirsiniz?</div>
+		<div class="row">
+			<div class="col-md-3 col-sm-6">
+				<div class="feature-card">
+					<i class="fa fa-map-marker"></i>
+					<h4>Anlık Konum</h4>
+					<p>Paketinizin depo ve dağıtım noktaları arasındaki konumunu takip edin.</p>
+				</div>
+			</div>
+			<div class="col-md-3 col-sm-6">
+				<div class="feature-card">
+					<i class="fa fa-history"></i>
+					<h4>Durum Geçmişi</h4>
+					<p>Kargonuzun tüm durum değişikliklerini kronolojik olarak görün.</p>
+				</div>
+			</div>
+			<div class="col-md-3 col-sm-6">
+				<div class="feature-card">
+					<i class="fa fa-send"></i>
+					<h4>Kargo Oluştur</h4>
+					<p>Yeni kargo kaydı oluşturun ve anında takip numaranızı alın.</p>
+				</div>
+			</div>
+			<div class="col-md-3 col-sm-6">
+				<div class="feature-card">
+					<i class="fa fa-undo"></i>
+					<h4>İade Takibi</h4>
+					<p>Teslim edilemeyen kargolar için iade sürecini anlık izleyin.</p>
+				</div>
+			</div>
+		</div>
+		<!-- DURUM RENK KILAVUZU -->
+		<div class="section-title" style="margin-top:30px;">Durum Açıklamaları</div>
+		<div class="row text-center" style="margin-bottom:40px;">
+			<div class="col-xs-6 col-sm-4 col-md-2" style="margin-bottom:10px;">
+				<span class="status-badge" style="background:#d4edda;color:#155724;">OLUSTURULDU</span>
+			</div>
+			<div class="col-xs-6 col-sm-4 col-md-2" style="margin-bottom:10px;">
+				<span class="status-badge" style="background:#cce5ff;color:#004085;">KARGO ALINDI</span>
+			</div>
+			<div class="col-xs-6 col-sm-4 col-md-2" style="margin-bottom:10px;">
+				<span class="status-badge" style="background:#fff3cd;color:#856404;">SEVKİYATTA</span>
+			</div>
+			<div class="col-xs-6 col-sm-4 col-md-2" style="margin-bottom:10px;">
+				<span class="status-badge" style="background:#e2d9f3;color:#4a235a;">DAĞITIMDA</span>
+			</div>
+			<div class="col-xs-6 col-sm-4 col-md-2" style="margin-bottom:10px;">
+				<span class="status-badge" style="background:#28a745;color:#fff;">TESLİM EDİLDİ</span>
+			</div>
+			<div class="col-xs-6 col-sm-4 col-md-2" style="margin-bottom:10px;">
+				<span class="status-badge" style="background:#dc3545;color:#fff;">İADE</span>
+			</div>
+		</div>
+	</div>
+	<footer style="background:#1a3a6b;color:#cdd8ef;text-align:center;padding:18px 0;margin-top:20px;">
+		<small>Kargo ve Paket Takip Sistemi &copy; 2026 — Servise Dayalı Yazılım Tasarımı Projesi</small>
+	</footer>
+	<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+</body>
+</html>

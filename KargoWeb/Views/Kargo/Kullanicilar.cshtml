@@ -1,0 +1,253 @@
+﻿@model IEnumerable<KargoWeb.Controllers.KullaniciViewModel>
+@{
+	ViewBag.Title = "Kullanıcı Yönetimi";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Kullanıcı Yönetimi</title>
+	<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+	<style>
+		body {
+			background: #f4f6f9;
+			font-family: 'Segoe UI',sans-serif;
+		}
+
+		.navbar {
+			background: #1a3a6b;
+			border: none;
+		}
+
+		.navbar-brand, .navbar-nav > li > a {
+			color: #fff !important;
+		}
+
+		.navbar-nav > li.active > a {
+			background: #2d6cdf !important;
+			font-weight: 700;
+			border-radius: 4px;
+		}
+
+		th {
+			background: #1a3a6b;
+			color: #fff;
+		}
+
+		.panel-kargo {
+			border-radius: 8px;
+			box-shadow: 0 2px 10px rgba(0,0,0,.1);
+		}
+
+		.overlay {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0,0,0,.5);
+			z-index: 1040;
+		}
+
+		.custom-modal {
+			display: none;
+			position: fixed;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%,-50%);
+			background: #fff;
+			border-radius: 8px;
+			box-shadow: 0 4px 20px rgba(0,0,0,.3);
+			width: 500px;
+			z-index: 1050;
+		}
+
+			.custom-modal .modal-header {
+				background: #1a3a6b;
+				color: #fff;
+				padding: 16px 20px;
+				border-radius: 8px 8px 0 0;
+			}
+
+				.custom-modal .modal-header h4 {
+					margin: 0;
+				}
+
+			.custom-modal .close {
+				color: #fff;
+				opacity: 1;
+				float: right;
+				font-size: 1.4em;
+				background: none;
+				border: none;
+				cursor: pointer;
+			}
+
+			.custom-modal .modal-body {
+				padding: 20px;
+			}
+
+			.custom-modal .modal-footer {
+				padding: 12px 20px;
+				border-top: 1px solid #eee;
+				text-align: right;
+			}
+	</style>
+</head>
+<body>
+	@Html.Partial("_Menu", "Kullanicilar")
+	<div class="container" style="margin-top:24px;">
+		@if (TempData["Basari"] != null) {
+			<div class="alert alert-success">@TempData["Basari"]</div>
+		}
+		@if (TempData["Hata"] != null) {
+			<div class="alert alert-danger">@TempData["Hata"]</div>
+		}
+		<div class="panel panel-default panel-kargo" style="margin-bottom:24px;">
+			<div class="panel-heading" style="background:#1a3a6b;color:#fff;border-radius:8px 8px 0 0;">
+				<h4 class="panel-title"><i class="fa fa-user-plus"></i> Yeni Kullanıcı Ekle</h4>
+			</div>
+			<div class="panel-body">
+				@using (Html.BeginForm("KullaniciEkle", "Kargo", FormMethod.Post, new { @class = "form-inline" })) {
+					@Html.AntiForgeryToken()
+					<input type="text" name="kullaniciAdi" class="form-control" placeholder="Kullanıcı Adı" required style="margin-right:6px;" />
+					<input type="password" name="sifre" class="form-control" placeholder="Şifre" required style="margin-right:6px;" />
+					<select name="rol" class="form-control" style="margin-right:6px;">
+						<option value="KURYE">Kurye</option>
+						<option value="ADMIN">Admin</option>
+						<option value="MUSTERI">Müşteri</option>
+					</select>
+					<input type="text" name="adSoyad" class="form-control" placeholder="Ad Soyad" style="margin-right:6px;" />
+					<input type="email" name="email" class="form-control" placeholder="E-posta" style="margin-right:6px;" />
+					<button type="submit" class="btn btn-success"><i class="fa fa-plus"></i> Ekle</button>
+				}
+			</div>
+		</div>
+		<div class="panel panel-default panel-kargo">
+			<div class="panel-heading" style="background:#1a3a6b;color:#fff;border-radius:8px 8px 0 0;">
+				<h4 class="panel-title"><i class="fa fa-users"></i> Kullanıcı Listesi</h4>
+			</div>
+			<div class="panel-body">
+				<table class="table table-bordered table-hover">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>Kullanıcı Adı</th>
+							<th>Ad Soyad</th>
+							<th>Rol</th>
+							<th>E-posta</th>
+							<th>Durum</th>
+							<th>İşlem</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var k in Model) {
+							<tr>
+								<td>@k.Id</td>
+								<td><strong>@k.KullaniciAdi</strong></td>
+								<td>@k.AdSoyad</td>
+								<td>
+									@if (k.Rol == "ADMIN") { <span class="label label-danger">ADMIN</span> } else if (k.Rol == "KURYE") { <span class="label label-warning">KURYE</span> } else { <span class="label label-info">MUSTERI</span> }
+								</td>
+								<td>@k.Email</td>
+								<td>
+									@if (k.Aktif) { <span class="label label-success">Aktif</span> } else { <span class="label label-default">Pasif</span> }
+								</td>
+								<td>
+									@if (k.Aktif) {
+										<button class="btn btn-primary btn-xs" style="margin-right:4px;"
+												onclick="duzenle('@k.Id','@k.KullaniciAdi','@k.Rol','@k.AdSoyad','@k.Email')">
+											<i class="fa fa-edit"></i> Düzenle
+										</button>
+										using (Html.BeginForm("KullaniciSil", "Kargo", FormMethod.Post, new { style = "display:inline;" })) {
+											@Html.AntiForgeryToken()
+											<input type="hidden" name="id" value="@k.Id" />
+											<button type="submit" class="btn btn-danger btn-xs" onclick="return confirm('Kullanıcı pasif yapılsın mı?')">
+												<i class="fa fa-trash"></i> Pasif Yap
+											</button>
+										}
+									} else {
+										using (Html.BeginForm("KullaniciAktifYap", "Kargo", FormMethod.Post, new { style = "display:inline;" })) {
+											@Html.AntiForgeryToken()
+											<input type="hidden" name="id" value="@k.Id" />
+											<button type="submit" class="btn btn-success btn-xs" onclick="return confirm('Kullanıcı aktif yapılsın mı?')">
+												<i class="fa fa-check"></i> Aktif Yap
+											</button>
+										}
+									}
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+	<footer style="background:#1a3a6b;color:#cdd8ef;text-align:center;padding:16px;margin-top:30px;">
+		<small>Kargo ve Paket Takip Sistemi 2026 - Admin Paneli</small>
+	</footer>
+	<!-- OVERLAY -->
+	<div class="overlay" id="overlay" onclick="kapat()"></div>
+	<!-- DÜZENLEME MODAL (Bootstrap değil, saf CSS) -->
+	<div class="custom-modal" id="duzenleModal">
+		<div class="modal-header">
+			<button class="close" onclick="kapat()">&times;</button>
+			<h4><i class="fa fa-edit"></i> Kullanıcı Düzenle</h4>
+		</div>
+		@using (Html.BeginForm("KullaniciDuzenle", "Kargo", FormMethod.Post)) {
+			@Html.AntiForgeryToken()
+			<div class="modal-body">
+				<input type="hidden" id="duzId" name="id" />
+				<div class="form-group">
+					<label>Kullanıcı Adı</label>
+					<input type="text" id="duzKullaniciAdi" name="kullaniciAdi" class="form-control" required />
+				</div>
+				<div class="form-group">
+					<label>Yeni Şifre <small class="text-muted">(boş bırakılırsa değişmez)</small></label>
+					<input type="password" name="sifre" class="form-control" placeholder="..." />
+				</div>
+				<div class="form-group">
+					<label>Rol</label>
+					<select name="rol" id="duzRol" class="form-control">
+						<option value="KURYE">Kurye</option>
+						<option value="ADMIN">Admin</option>
+						<option value="MUSTERI">Müşteri</option>
+					</select>
+				</div>
+				<div class="form-group">
+					<label>Ad Soyad</label>
+					<input type="text" id="duzAdSoyad" name="adSoyad" class="form-control" />
+				</div>
+				<div class="form-group">
+					<label>E-posta</label>
+					<input type="email" id="duzEmail" name="email" class="form-control" />
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" onclick="kapat()">İptal</button>
+				<button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Kaydet</button>
+			</div>
+		}
+	</div>
+	<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+	<script>
+		function duzenle(id, kullaniciAdi, rol, adSoyad, email) {
+			document.getElementById('duzId').value = id;
+			document.getElementById('duzKullaniciAdi').value = kullaniciAdi;
+			document.getElementById('duzRol').value = rol;
+			document.getElementById('duzAdSoyad').value = adSoyad;
+			document.getElementById('duzEmail').value = email;
+			document.getElementById('duzenleModal').style.display = 'block';
+			document.getElementById('overlay').style.display = 'block';
+		}
+		function kapat() {
+			document.getElementById('duzenleModal').style.display = 'none';
+			document.getElementById('overlay').style.display = 'none';
+		}
+	</script>
+</body>
+</html>

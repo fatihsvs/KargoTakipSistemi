@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://kargoservice.com/v1" elementFormDefault="qualified" targetNamespace="http://kargoservice.com/v1" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="KargoDurumSonuc">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AliciAdi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="AliciAdres" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="GondericiAdi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="GuncelDurum" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IptalEdildi" type="xs:boolean" />
+      <xs:element minOccurs="0" name="KonumBilgisi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OlusturmaTarihi" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="TakipNo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TeslimEdildi" type="xs:boolean" />
+      <xs:element minOccurs="0" name="TeslimTarihi" nillable="true" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="KargoDurumSonuc" nillable="true" type="tns:KargoDurumSonuc" />
+  <xs:complexType name="ArrayOfKargoDurumSonuc">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="KargoDurumSonuc" nillable="true" type="tns:KargoDurumSonuc" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfKargoDurumSonuc" nillable="true" type="tns:ArrayOfKargoDurumSonuc" />
+  <xs:complexType name="ArrayOfKargoDurumGecmis">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="KargoDurumGecmis" nillable="true" type="tns:KargoDurumGecmis" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfKargoDurumGecmis" nillable="true" type="tns:ArrayOfKargoDurumGecmis" />
+  <xs:complexType name="KargoDurumGecmis">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Aciklama" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Durum" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Konum" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Tarih" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="KargoDurumGecmis" nillable="true" type="tns:KargoDurumGecmis" />
+  <xs:complexType name="KullaniciDogrulamaSonuc">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Basarili" type="xs:boolean" />
+      <xs:element minOccurs="0" name="KullaniciAdi" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Mesaj" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Rol" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="KullaniciDogrulamaSonuc" nillable="true" type="tns:KullaniciDogrulamaSonuc" />
+</xs:schema>

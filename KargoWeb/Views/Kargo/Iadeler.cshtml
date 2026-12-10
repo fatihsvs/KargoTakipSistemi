@@ -1,0 +1,146 @@
+﻿@model IEnumerable<KargoWeb.IadeServiceRef.IadeDurumSonuc>
+@{
+	ViewBag.Title = "İade Yönetimi (Admin)";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>@ViewBag.Title</title>
+	<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+	<style>
+		body {
+			background: #f4f6f9;
+			font-family: 'Segoe UI',sans-serif;
+		}
+
+		.navbar {
+			background: #1a3a6b;
+			border: none;
+		}
+
+		.navbar-brand, .navbar-nav > li > a {
+			color: #fff !important;
+		}
+
+		.admin-panel {
+			background: #fff;
+			border-radius: 8px;
+			box-shadow: 0 2px 10px rgba(0,0,0,.1);
+			padding: 24px;
+			margin-top: 24px;
+		}
+
+		th {
+			background: #1a3a6b;
+			color: #fff;
+		}
+
+		.btn-xs {
+			font-size: .8em;
+		}
+	</style>
+</head>
+<body>
+
+	@Html.Partial("_Menu", "Iadeler")
+
+	<div class="container">
+		<div class="admin-panel">
+			<h3 style="color:#1a3a6b;margin-bottom:20px;">
+				<i class="fa fa-undo"></i> İade Talepleri Yönetim Ekranı
+				<span class="label label-danger" style="font-size:.7em;vertical-align:middle;">ADMIN</span>
+			</h3>
+
+			@if (TempData["Basari"] != null) {
+				<div class="alert alert-success">@TempData["Basari"]</div>
+			}
+			@if (TempData["Hata"] != null) {
+				<div class="alert alert-danger">@TempData["Hata"]</div>
+			}
+			@if (ViewBag.Hata != null) {
+				<div class="alert alert-danger">@ViewBag.Hata</div>
+			}
+
+			<table class="table table-bordered table-hover">
+				<thead>
+					<tr>
+						<th>İade No</th>
+						<th>Takip No</th>
+						<th>İade Nedeni</th>
+						<th>Güncel Durum</th>
+						<th>Oluşturma</th>
+						<th>Tamamlandı</th>
+						<th>İşlem</th>
+					</tr>
+				</thead>
+				<tbody>
+					@if (!Model.Any()) {
+						<tr><td colspan="7" class="text-center text-muted">Henüz iade talebi yok.</td></tr>
+					}
+					@foreach (var iade in Model) {
+						<tr>
+							<td><strong>@iade.IadeNo</strong></td>
+							<td>
+								@Html.ActionLink(iade.TakipNo, "Takip", "Kargo",
+				  new { takipNo = iade.TakipNo }, null)
+							</td>
+							<td>@iade.IadeNedeni</td>
+							<td>
+								@{
+									string lc = iade.GuncelDurum.Contains("TAMAMLANDI") ? "success" :
+												iade.GuncelDurum.Contains("SAGA") ? "danger" :
+												iade.GuncelDurum.Contains("DONUS") ? "warning" : "info";
+								}
+								<span class="label label-@(lc)">@iade.GuncelDurum</span>
+							</td>
+							<td>@iade.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+							<td>
+								@if (iade.Tamamlandi) {
+									<span class="text-success"><b>Evet</b></span>
+								} else {
+									<span class="text-muted">Devam ediyor</span>
+								}
+							</td>
+							<td>
+								@if (!iade.Tamamlandi) {
+                <!-- Mini güncelleme formu -->
+									using (Html.BeginForm("IadeDurumGuncelle", "Kargo", FormMethod.Post,
+											new { style = "display:inline;" })) {
+										@Html.AntiForgeryToken()
+										<input type="hidden" name="iadeNo" value="@iade.IadeNo" />
+										<select name="yeniDurum" class="form-control input-sm"
+												style="display:inline-block;width:auto;margin-right:4px;">
+											<option value="GONDERICIYE_DONUS">Göndericiye Dönüş</option>
+											<option value="IADE_DEPOLAMA">Depolamaya Alındı</option>
+											<option value="GONDERICIYE_ULASTI">Göndericiye Ulaştı</option>
+											<option value="IADE_TAMAMLANDI">İade Tamamlandı</option>
+										</select>
+										<input type="text" name="aciklama" class="form-control input-sm"
+											   style="display:inline-block;width:120px;margin-right:4px;"
+											   placeholder="Not" />
+										<button type="submit" class="btn btn-warning btn-xs">
+											<i class="fa fa-save"></i>
+										</button>
+									}
+								} else {
+									<span class="text-muted">—</span>
+								}
+							</td>
+						</tr>
+									}
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<footer style="background:#1a3a6b;color:#cdd8ef;text-align:center;padding:16px;margin-top:30px;">
+		<small>Kargo ve Paket Takip Sistemi &copy; 2026 — Admin Paneli</small>
+	</footer>
+	<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+</body>
+</html>

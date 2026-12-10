@@ -1,0 +1,102 @@
+﻿@{
+	ViewBag.Title = "Giriş Yap";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Giriş Yap</title>
+	<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+	<style>
+		body {
+			background: linear-gradient(135deg, #1a3a6b 0%, #2d6cdf 100%);
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-family: 'Segoe UI',sans-serif;
+		}
+
+		.login-box {
+			background: #fff;
+			border-radius: 12px;
+			box-shadow: 0 8px 32px rgba(0,0,0,.2);
+			padding: 40px;
+			width: 100%;
+			max-width: 400px;
+		}
+
+		.login-logo {
+			text-align: center;
+			margin-bottom: 28px;
+		}
+
+			.login-logo i {
+				font-size: 3em;
+				color: #1a3a6b;
+			}
+
+			.login-logo h2 {
+				color: #1a3a6b;
+				font-weight: 700;
+				margin-top: 10px;
+			}
+
+		.btn-login {
+			background: #1a3a6b;
+			color: #fff;
+			width: 100%;
+			height: 44px;
+			font-size: 1em;
+			font-weight: 600;
+			border: none;
+			border-radius: 6px;
+			margin-top: 10px;
+		}
+
+			.btn-login:hover {
+				background: #2d6cdf;
+				color: #fff;
+			}
+
+		.role-info {
+			background: #f4f6f9;
+			border-radius: 6px;
+			padding: 12px;
+			margin-top: 16px;
+			font-size: .85em;
+			color: #555;
+		}
+	</style>
+</head>
+<body>
+	<div class="login-box">
+		<div class="login-logo">
+			<i class="fa fa-truck"></i>
+			<h2>KargoTakip</h2>
+			<p class="text-muted">Sisteme giriş yapın</p>
+		</div>
+		@if (ViewBag.Hata != null) {
+			<div class="alert alert-danger">@ViewBag.Hata</div>
+		}
+		@using (Html.BeginForm("Login", "Kargo", FormMethod.Post)) {
+			@Html.AntiForgeryToken()
+			<div class="form-group">
+				<label>Kullanıcı Adı</label>
+				<input type="text" name="kullaniciAdi" class="form-control" placeholder="kullanıcı adınızı girin" required />
+			</div>
+
+			<div class="form-group">
+				<label>Şifre</label>
+				<input type="password" name="sifre" class="form-control" placeholder="••••••••" required />
+			</div>
+
+			<button type="submit" class="btn btn-login">
+				<i class="fa fa-sign-in"></i> Giriş Yap
+			</button>
+		}
+	</div>
+</body>
+</html>

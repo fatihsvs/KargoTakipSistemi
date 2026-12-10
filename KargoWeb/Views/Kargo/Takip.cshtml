@@ -1,0 +1,362 @@
+﻿@model KargoWeb.Controllers.KargoTakipViewModel
+@{
+	ViewBag.Title = "Kargo Takip";
+	var k = Model != null ? Model.KargoBilgisi : null;
+	var saga = Model != null ? Model.Saga : null;
+	bool sagaDevamEdiyor = saga != null && saga.DevamEdiyor;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Kargo Takip</title>
+	<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+	<style>
+		body {
+			background: #f4f6f9;
+			font-family: 'Segoe UI',sans-serif;
+		}
+
+		.navbar {
+			background: #1a3a6b;
+			border: none;
+		}
+
+		.navbar-brand, .navbar-nav > li > a {
+			color: #fff !important;
+		}
+
+		.panel-kargo {
+			border-radius: 8px;
+			box-shadow: 0 2px 10px rgba(0,0,0,.1);
+		}
+
+		.timeline {
+			position: relative;
+			padding-left: 40px;
+		}
+
+			.timeline::before {
+				content: '';
+				position: absolute;
+				left: 15px;
+				top: 0;
+				bottom: 0;
+				width: 2px;
+				background: #dee2e6;
+			}
+
+		.tl-item {
+			position: relative;
+			margin-bottom: 22px;
+		}
+
+		.tl-icon {
+			position: absolute;
+			left: -32px;
+			top: 2px;
+			width: 24px;
+			height: 24px;
+			border-radius: 50%;
+			background: #2d6cdf;
+			color: #fff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: .8em;
+		}
+
+		.tl-body {
+			background: #fff;
+			border-radius: 6px;
+			padding: 12px 16px;
+			box-shadow: 0 1px 4px rgba(0,0,0,.07);
+		}
+
+		.tl-date {
+			font-size: .8em;
+			color: #6c757d;
+		}
+
+		.saga-adimlar li {
+			padding: 6px 0;
+			border-bottom: 1px dashed #e3e6ea;
+		}
+
+		.saga-adimlar li:last-child {
+			border-bottom: none;
+		}
+
+		.saga-zaman {
+			color: #8a929b;
+			font-size: .85em;
+			margin: 0 6px;
+		}
+	</style>
+</head>
+<body>
+	@Html.Partial("_Menu", "Takip")
+	<div class="container" style="margin-top:30px;">
+		@using (Html.BeginForm("Takip", "Kargo", FormMethod.Get, new { @class = "form-inline" })) {
+			<div class="input-group" style="max-width:500px;margin-bottom:24px;">
+				<input type="text" name="takipNo" class="form-control" placeholder="Takip No" value="@(Model!=null?Model.TakipNo:"")" />
+				<span class="input-group-btn">
+					<button class="btn btn-primary" type="submit"><i class="fa fa-search"></i> Sorgula</button>
+				</span>
+			</div>
+		}
+		@if (TempData["Basari"] != null) {
+			<div class="alert alert-success"><i class="fa fa-check"></i> @TempData["Basari"]</div>
+		}
+		@if (TempData["Bilgi"] != null) {
+			<div class="alert alert-info"><i class="fa fa-clock-o"></i> @TempData["Bilgi"]</div>
+		}
+		@if (TempData["Hata"] != null) {
+			<div class="alert alert-danger"><i class="fa fa-exclamation-triangle"></i> @TempData["Hata"]</div>
+		}
+		@if (ViewBag.Hata != null) {
+			<div class="alert alert-danger">@ViewBag.Hata</div>
+		}
+		@if (ViewBag.SagaHata != null) {
+			<div class="alert alert-warning">@ViewBag.SagaHata</div>
+		}
+		@if (k != null) {
+			<div class="panel panel-default panel-kargo">
+				<div class="panel-heading" style="background:#1a3a6b;color:#fff;border-radius:8px 8px 0 0;">
+					<h3 class="panel-title">
+						<i class="fa fa-cube"></i> Takip No: <strong>@k.TakipNo</strong>
+						&nbsp;<span class="label label-info">@k.GuncelDurum</span>
+					</h3>
+				</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-sm-6">
+							<table class="table table-condensed">
+								<tr><th>Gönderici</th><td>@k.GondericiAdi</td></tr>
+								<tr><th>Alıcı</th><td>@k.AliciAdi</td></tr>
+								<tr><th>Adres</th><td>@k.AliciAdres</td></tr>
+								@if (!string.IsNullOrEmpty(Model.OzelTalimat)) {
+									<tr>
+										<th>Özel Talimat</th>
+										<td>
+											<span class="label label-warning" style="font-size:13px;padding:4px 8px;">
+												<i class="fa fa-exclamation-circle"></i>
+												@Model.OzelTalimat
+											</span>
+										</td>
+									</tr>
+								}
+							</table>
+						</div>
+						<div class="col-sm-6">
+							<table class="table table-condensed">
+								<tr><th>Oluşturma</th><td>@k.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td></tr>
+								<tr><th>Teslim Edildi mi</th><td>@(k.TeslimEdildi ? "Evet" : "Hayır")</td></tr>
+								<tr><th>İptal</th><td>@(k.IptalEdildi ? "Evet" : "Hayır")</td></tr>
+							</table>
+						</div>
+					</div>
+					@if (!k.TeslimEdildi && !k.IptalEdildi
+						&& Session["Rol"] != null && Session["Rol"].ToString() != "MUSTERI") {
+						<hr />
+						<h5>Durum Güncelle</h5>using (Html.BeginForm("DurumGuncelle", "Kargo", FormMethod.Post, new { @class = "form-inline" })) {
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="takipNo" value="@k.TakipNo" />
+
+
+
+							<select name="yeniDurum" id="yeniDurum" class="form-control" style="margin-right:8px;">
+								<option value="KARGO_ALINDI">Kargo Alındı</option>
+								<option value="DEPOLAMA_ALINDI">Depoya Alındı</option>
+								<option value="SEVKIYATTA_AKTARIM">Sevkiyatta</option>
+								<option value="DAGITIM_MERKEZINDE">Dağıtım Merkezinde</option>
+								<option value="DAGITIMCIDA">Dağıtımcıda</option>
+								<option value="TESLIM_EDILDI">Teslim Edildi</option>
+								<option value="TESLIM_EDILMEDI">Teslim Edilmedi (iade başlar)</option>
+							</select>
+
+							if (Session["Rol"] != null && Session["Rol"].ToString() == "ADMIN") {
+								<select name="sagaHataSimulasyonu" id="sagaHataSimulasyonu" class="form-control"
+										style="margin-right:8px;display:none;" title="Sadece Saga testi için">
+									<option value="">İade süreci: normal çalışsın</option>
+									<option value="IADE">Saga testi: Adım 2 (İade) hata versin</option>
+									<option value="PAKET">Saga testi: Adım 3 (Paket) hata versin</option>
+								</select>
+							}
+
+
+
+							<input type="text" name="aciklama" class="form-control" placeholder="Açıklama" style="width:200px;margin-right:8px;" />
+
+
+
+							<button type="submit" class="btn btn-warning"><i class="fa fa-save"></i> Kaydet</button>}
+					}
+				</div>
+			</div>
+			if (saga != null) {
+				string sagaRenk = saga.Durum == "TAMAMLANDI" ? "success"
+					: (saga.Durum == "TELAFI_EDILDI" || saga.Durum == "HATA") ? "danger" : "info";
+				<div class="panel panel-@(sagaRenk) panel-kargo" id="saga">
+					<div class="panel-heading">
+						<h4 class="panel-title">
+							<i class="fa fa-exchange"></i> İade Süreci (Saga #@saga.Id)
+							&nbsp;<span class="label label-default">@saga.Durum</span>
+						</h4>
+					</div>
+					<div class="panel-body">
+						@if (saga.DevamEdiyor) {
+							<p class="text-info">
+								<i class="fa fa-spinner fa-spin"></i>
+								İade mesajı kuyrukta / işleniyor. Sayfa 3 saniyede bir kendini yeniliyor.
+							</p>
+							var tuketiciCalisma = KargoWeb.Saga.IadeSagaOrkestratoru.SonCalisma;
+							var tuketiciHata = KargoWeb.Saga.IadeSagaOrkestratoru.SonHata;
+							<p class="text-muted small">
+								Saga tüketicisi son kontrol:
+								@(tuketiciCalisma.HasValue ? tuketiciCalisma.Value.ToString("HH:mm:ss") : "henüz çalışmadı")
+							</p>
+							if (tuketiciHata != null) {
+								<div class="alert alert-warning small">Tüketici kuyruğu okuyamadı: @tuketiciHata</div>
+							}
+						} else if (saga.Durum == "TAMAMLANDI") {
+							<div class="alert alert-success" style="margin-bottom:12px;">
+								<i class="fa fa-check-circle"></i>
+								İade süreci başarıyla tamamlandı. İade No: <strong>@saga.IadeNo</strong>
+							</div>
+						} else if (saga.Durum == "TELAFI_EDILDI") {
+							<div class="alert alert-danger" style="margin-bottom:12px;">
+								<i class="fa fa-undo"></i>
+								<strong>İşlem başarısız oldu ve geri alındı.</strong>
+								Tamamlanan adımlar telafi edildi; kargo durumu
+								<strong>@saga.OncekiKargoDurumu</strong> olarak geri döndü.
+							</div>
+						} else if (saga.Durum == "HATA") {
+							<div class="alert alert-danger" style="margin-bottom:12px;">
+								<i class="fa fa-exclamation-triangle"></i>
+								<strong>İşlem başarısız oldu ve telafi tam yapılamadı.</strong>
+								Aşağıdaki adımları kontrol edin.
+							</div>
+						}
+						<ul class="list-unstyled saga-adimlar">
+							@foreach (var adim in saga.Adimlar) {
+								string ikon = adim.Tip == "OK" ? "fa-check-circle text-success"
+									: adim.Tip == "HATA" ? "fa-times-circle text-danger"
+									: adim.Tip == "TELAFI" ? "fa-undo text-warning"
+									: adim.Tip == "UYARI" ? "fa-exclamation-triangle text-danger"
+									: "fa-info-circle text-info";
+								<li>
+									<i class="fa @(ikon)"></i>
+									<span class="saga-zaman">@adim.Zaman.ToString("HH:mm:ss")</span>
+									@adim.Metin
+								</li>
+							}
+						</ul>
+						@if (!string.IsNullOrEmpty(saga.HataSimulasyonu)) {
+							<small class="text-muted">Bu çalıştırmada hata simülasyonu açıktı: @saga.HataSimulasyonu</small>
+						}
+						@if (!string.IsNullOrEmpty(saga.KorelasyonId)) {
+							<div class="small text-muted" style="margin-top:6px;">
+								Korelasyon no: <code>@saga.KorelasyonId</code>
+								@if (Session["Rol"] != null && Session["Rol"].ToString() == "ADMIN") {
+									<a href="@Url.Action("Loglar", "Kargo", new { ara = saga.KorelasyonId })" style="margin-left:8px;">
+										<i class="fa fa-search"></i> Bu sürecin tüm logları
+									</a>
+								}
+							</div>
+						}
+					</div>
+				</div>
+			}
+			<div class="panel panel-default panel-kargo">
+				<div class="panel-heading"><h4 class="panel-title"><i class="fa fa-history"></i> Durum Geçmişi <small>(KargoService)</small></h4></div>
+				<div class="panel-body">
+					@if (Model.DurumGecmisi != null && Model.DurumGecmisi.Count > 0) {
+						<div class="timeline">
+							@foreach (var item in Model.DurumGecmisi) {
+								<div class="tl-item">
+									<div class="tl-icon"><i class="fa fa-circle"></i></div>
+									<div class="tl-body">
+										<strong>@item.Durum</strong>
+										@if (!string.IsNullOrEmpty(item.Konum)) {
+											<span class="text-muted"> - @item.Konum</span>
+										}
+										<div class="tl-date">@item.Tarih.ToString("dd.MM.yyyy HH:mm") &nbsp; @item.Aciklama</div>
+									</div>
+								</div>}
+						</div>
+					} else {
+						<p class="text-muted">Henüz durum kaydı yok.</p>
+					}
+				</div>
+			</div>
+			<div class="panel panel-default panel-kargo">
+				<div class="panel-heading"><h4 class="panel-title"><i class="fa fa-map-marker"></i> Konum Olayları <small>(PaketService)</small></h4></div>
+				<div class="panel-body">
+					@if (Model.KonumOlaylari != null && Model.KonumOlaylari.Count > 0) {
+						<table class="table table-condensed table-striped" style="margin-bottom:0;">
+							<thead>
+								<tr><th>Zaman</th><th>Olay</th><th>Konum</th><th>Depo</th><th>Açıklama</th></tr>
+							</thead>
+							<tbody>
+								@foreach (var olay in Model.KonumOlaylari) {
+									<tr>
+										<td>@olay.OlayZamani.ToString("dd.MM.yyyy HH:mm")</td>
+										<td><span class="label label-default">@olay.OlayTipi</span></td>
+										<td>@olay.Konum</td>
+										<td>@olay.DepoKodu</td>
+										<td>@olay.Aciklama</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					} else {
+						<p class="text-muted">Henüz konum olayı yok.</p>
+					}
+				</div>
+			</div>
+		} else if (Model != null && !string.IsNullOrEmpty(Model.TakipNo)) {
+			<div class="alert alert-warning"><strong>@Model.TakipNo</strong> bulunamadı.</div>
+		}
+	</div>
+	<footer style="background:#1a3a6b;color:#cdd8ef;text-align:center;padding:16px;margin-top:30px;">
+		<small>Kargo ve Paket Takip Sistemi 2026</small>
+	</footer>
+	<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+	@if (sagaDevamEdiyor) {
+		<script>
+			// Saga sürerken sayfayı 3 sn'de bir yenile (meta refresh şablon içinde çalışmadığı için JS)
+			setTimeout(function () { window.location.reload(); }, 3000);
+		</script>
+	}
+	<script>
+		$(function () {
+			// Listede kargonun bir sonraki durumu hazır seçili gelsin (yanlış satır seçilmesin)
+			var sira = ['OLUSTURULDU', 'KARGO_ALINDI', 'DEPOLAMA_ALINDI', 'SEVKIYATTA_AKTARIM',
+				'DAGITIM_MERKEZINDE', 'DAGITIMCIDA', 'TESLIM_EDILDI'];
+			var mevcut = '@(k != null ? k.GuncelDurum : "")';
+			var i = sira.indexOf(mevcut);
+			if (i >= 0 && i + 1 < sira.length) $('#yeniDurum').val(sira[i + 1]);
+
+			function simulasyonGoster() {
+				$('#sagaHataSimulasyonu').toggle($('#yeniDurum').val() === 'TESLIM_EDILMEDI');
+			}
+			$('#yeniDurum').on('change', simulasyonGoster);
+			simulasyonGoster();
+
+			// Geri alinamayan / sureci baslatan durumlar icin onay iste
+			$('#yeniDurum').closest('form').on('submit', function () {
+				var durum = $('#yeniDurum').val();
+				if (durum === 'TESLIM_EDILDI')
+					return confirm('Kargo TESLİM EDİLDİ olarak işaretlenecek. Bu işlem geri alınamaz. Emin misiniz?');
+				if (durum === 'TESLIM_EDILMEDI')
+					return confirm('Kargo TESLİM EDİLMEDİ olarak işaretlenecek ve iade süreci başlayacak. Emin misiniz?');
+				return true;
+			});
+		});
+	</script>
+</body>
+</html>
