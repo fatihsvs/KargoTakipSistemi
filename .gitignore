@@ -1,0 +1,28 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Derleme çıktıları
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# NuGet paketleri (Visual Studio derlerken kendisi indirir)
+packages/
+!packages/repositories.config
+
+# Test sonuçları
+TestResults/
+*.trx
+
+# Çalışma sırasında oluşan loglar
+[Ll]ogs/
+*.log
+
+# Yayın çıktıları
+[Pp]ublish/
+*.pubxml.user
