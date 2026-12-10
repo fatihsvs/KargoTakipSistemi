@@ -1,0 +1,13 @@
+# Docker derlemesine gönderilmeyecekler (çözüm klasöründe durur)
+**/bin
+**/obj
+packages
+.vs
+Logs
+**/Logs
+**/*.user
+docker
+.github
+*.md
+*.json
+openapi.yaml
