@@ -1,0 +1,666 @@
+openapi: 3.0.3
+info:
+  title: Kargo ve Paket Takip Sistemi - REST API
+  version: "1.0"
+  description: |
+    KargoWeb API Gateway'in JSON arayüzü. Arkada üç WCF SOAP servisi çalışır
+    (KargoService, PaketService, IadeService); gateway onları REST olarak dışarı açar.
+
+    **Kimlik doğrulama:** `POST /api/v1/token` ile JWT alınır ve
+    `Authorization: Bearer <token>` başlığıyla gönderilir (8 saat geçerli).
+    GET uçları web ekranında giriş yapmış kullanıcının `jwt_token` çerezini de kabul eder.
+    Veri değiştiren POST/PUT uçları CSRF'e karşı **yalnızca** Bearer başlığını kabul eder.
+
+    **Sürümleme:** adreste (`/api/v1`, `/api/v2`). v2 yalnız kargo oluşturmada farklıdır
+    (sigorta, öncelikli teslimat, özel talimat); v1 değişmeden çalışmaya devam eder.
+
+    **İzleme:** Her yanıtta `X-Correlation-ID` başlığı vardır. İstemci kendi numarasını
+    gönderirse (harf, rakam, `-` `_` `.`, en fazla 64 karakter) aynı numara gateway,
+    WCF servisleri ve iade sagası loglarında kullanılır.
+
+    **Serverless:** `GET /api/v1/ucret-hesapla` hesaplamayı Cloudflare Workers üzerinde çalışan
+    `kargo-ucret` fonksiyonuna yaptırır (kaynak kod: `serverless/kargo-ucret.js`).
+
+    **Hatalar:** Her hata aynı gövdeyle döner (`Hata` şeması). Tanımsız bir adres ya da
+    yöntem `404 UC_NOKTA_YOK` döner.
+servers:
+  - url: http://localhost:45390
+    description: Yerel geliştirme (IIS Express)
+tags:
+  - name: Sağlık
+    description: Gateway ve arka servislerin ayakta olup olmadığı
+  - name: Kimlik
+    description: JWT token alma
+  - name: Kargo
+    description: Kargo oluşturma ve sorgulama
+  - name: Durum ve Saga
+    description: Durum güncelleme; TESLIM_EDILMEDI iade sagasını başlatır
+  - name: İade
+    description: İade kayıtları
+
+paths:
+  /api/v1/saglik:
+    get:
+      tags: [Sağlık]
+      summary: Sağlık kontrolü
+      description: "`detay=true` ile Web.config'teki her WCF uç noktasına ayrı ayrı istek atılır."
+      operationId: saglik
+      security: []
+      parameters:
+        - name: detay
+          in: query
+          schema: { type: boolean, default: false }
+        - $ref: "#/components/parameters/KorelasyonId"
+      responses:
+        "200":
+          description: Gateway (ve detay istendiyse tüm servisler) ayakta
+          headers: { X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SaglikYaniti" }
+              example:
+                durum: UP
+                servis: KargoWeb (API Gateway)
+                zaman: "2026-12-04T09:34:16"
+                servisler:
+                  - { ad: BasicHttpBinding_IPaketServis, adres: "http://localhost:45039/PaketServis.svc", durum: UP, sureMs: 293 }
+                  - { ad: BasicHttpBinding_IKargoServisV2, adres: "http://localhost:45595/KargoServisV2.svc", durum: UP, sureMs: 67 }
+                  - { ad: BasicHttpBinding_IKargoServis, adres: "http://localhost:45595/KargoServis.svc", durum: UP, sureMs: 41 }
+                  - { ad: BasicHttpBinding_IIadeServis, adres: "http://localhost:45264/IadeServis.svc", durum: UP, sureMs: 320 }
+        "503":
+          description: En az bir arka servis yanıt vermiyor (durum KISMEN)
+          headers: { X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SaglikYaniti" }
+
+  /api/v1/token:
+    post:
+      tags: [Kimlik]
+      summary: Kullanıcı adı ve şifreyle JWT al
+      description: Kimlik bilgisi KargoService.KullaniciDogrula (WCF) ile doğrulanır.
+      operationId: tokenAl
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/KorelasyonId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TokenIstegi" }
+            example: { kullaniciAdi: fatih, sifre: "******" }
+      responses:
+        "200":
+          description: Giriş başarılı
+          headers: { X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenYaniti" }
+        "400": { $ref: "#/components/responses/GecersizIstek" }
+        "401": { $ref: "#/components/responses/GecersizKimlik" }
+        "503": { $ref: "#/components/responses/ServisErisilemiyor" }
+
+  /api/v1/kargolar:
+    get:
+      tags: [Kargo]
+      summary: Kargo listesi
+      description: "Rol: ADMIN veya KURYE. Sonuçlar en yeniden eskiye sıralıdır."
+      operationId: kargoListesi
+      security: [{ bearerAuth: [] }, { cerezAuth: [] }]
+      parameters:
+        - name: gonderici
+          in: query
+          description: Gönderici adına göre süz
+          schema: { type: string }
+        - $ref: "#/components/parameters/KorelasyonId"
+      responses:
+        "200":
+          description: Kargolar
+          headers: { X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/KargoOzeti" }
+        "401": { $ref: "#/components/responses/Yetkisiz" }
+        "403": { $ref: "#/components/responses/Yasak" }
+        "503": { $ref: "#/components/responses/ServisErisilemiyor" }
+    post:
+      tags: [Kargo]
+      summary: Kargo oluştur (v1)
+      description: |
+        Rol: ADMIN veya KURYE. Yalnız Bearer başlığı kabul edilir.
+        Ücret = max(birim, ağırlık × birim); birim STANDART 10, HIZLI 15, GECE 20 TL.
+      operationId: kargoOlusturV1
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/KorelasyonId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KargoIstegiV1" }
+      responses:
+        "201":
+          description: Kargo oluşturuldu
+          headers:
+            Location: { $ref: "#/components/headers/KargoAdresi" }
+            X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KargoOlusturYanitiV1" }
+        "400": { $ref: "#/components/responses/DogrulamaHatasi" }
+        "401": { $ref: "#/components/responses/Yetkisiz" }
+        "403": { $ref: "#/components/responses/Yasak" }
+        "422": { $ref: "#/components/responses/Islenemedi" }
+        "503": { $ref: "#/components/responses/ServisErisilemiyor" }
+
+  /api/v2/kargolar:
+    post:
+      tags: [Kargo]
+      summary: Kargo oluştur (v2 - sigorta, öncelik, özel talimat)
+      description: |
+        Rol: ADMIN veya KURYE. Yalnız Bearer başlığı kabul edilir. KargoServisV2 (WCF) kullanılır.
+        Sigorta primi = sigortaTutari × %0,5. Öncelikli teslimatta ücret ×1,5 ve teslim 4 saat içinde.
+      operationId: kargoOlusturV2
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/KorelasyonId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KargoIstegiV2" }
+      responses:
+        "201":
+          description: Kargo oluşturuldu
+          headers:
+            Location: { $ref: "#/components/headers/KargoAdresi" }
+            X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KargoOlusturYanitiV2" }
+        "400": { $ref: "#/components/responses/DogrulamaHatasi" }
+        "401": { $ref: "#/components/responses/Yetkisiz" }
+        "403": { $ref: "#/components/responses/Yasak" }
+        "422": { $ref: "#/components/responses/Islenemedi" }
+        "503": { $ref: "#/components/responses/ServisErisilemiyor" }
+
+  /api/v1/ucret-hesapla:
+    get:
+      tags: [Kargo]
+      summary: Ücret hesapla (serverless fonksiyon)
+      description: |
+        Giriş yapmış her rol erişebilir. Gateway isteği Cloudflare Workers üzerindeki `kargo-ucret`
+        fonksiyonuna iletir ve korelasyon numarasını `X-Correlation-ID` başlığıyla taşır; fonksiyonun
+        cevabı aynen döner. Fonksiyon veri tutmaz, yalnız hesaplar (KargoService V2 ile aynı formül).
+      operationId: ucretHesapla
+      security: [{ bearerAuth: [] }, { cerezAuth: [] }]
+      parameters:
+        - name: agirlikKg
+          in: query
+          required: true
+          description: Kilogram; virgül ya da nokta kabul edilir (2,5 veya 2.5)
+          schema: { type: string, example: "2,5" }
+        - name: kargoTuru
+          in: query
+          schema: { type: string, enum: [STANDART, HIZLI, GECE], default: STANDART }
+        - name: oncelikli
+          in: query
+          schema: { type: boolean, default: false }
+        - name: sigortaTutari
+          in: query
+          schema: { type: number, default: 0, example: 1000 }
+        - $ref: "#/components/parameters/KorelasyonId"
+      responses:
+        "200":
+          description: Ücret hesaplandı
+          headers: { X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UcretYaniti" }
+        "400": { $ref: "#/components/responses/DogrulamaHatasi" }
+        "401": { $ref: "#/components/responses/Yetkisiz" }
+        "502": { $ref: "#/components/responses/ServisHatasi" }
+        "503": { $ref: "#/components/responses/ServisErisilemiyor" }
+
+  /api/v1/kargolar/{takipNo}:
+    get:
+      tags: [Kargo]
+      summary: Kargo detayı
+      description: Kargo bilgisi, durum geçmişi (KargoService), konum olayları (PaketService) ve son iade sagası. Giriş yapmış her rol erişebilir.
+      operationId: kargoDetay
+      security: [{ bearerAuth: [] }, { cerezAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TakipNo"
+        - $ref: "#/components/parameters/KorelasyonId"
+      responses:
+        "200":
+          description: Kargo bulundu
+          headers: { X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KargoDetayi" }
+        "401": { $ref: "#/components/responses/Yetkisiz" }
+        "404": { $ref: "#/components/responses/Bulunamadi" }
+        "503": { $ref: "#/components/responses/ServisErisilemiyor" }
+
+  /api/v1/kargolar/{takipNo}/durum:
+    put:
+      tags: [Durum ve Saga]
+      summary: Kargo durumunu güncelle
+      description: |
+        Rol: ADMIN veya KURYE. Yalnız Bearer başlığı kabul edilir.
+
+        - Normal geçişler **200** döner.
+        - `TESLIM_EDILMEDI` iade sagasını başlatır: istek kuyruğa yazılır ve hemen **202 Accepted**
+          döner. Saga arka planda iade kaydını (IadeService) ve paket konumunu (PaketService) işler;
+          bir adım hata verirse önceki adımlar geri alınır (telafi). Sonuç `Location` başlığındaki
+          adresten izlenir.
+        - Teslim edilmiş ya da iptal edilmiş kargo **409** döner.
+      operationId: durumGuncelle
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TakipNo"
+        - $ref: "#/components/parameters/KorelasyonId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DurumIstegi" }
+            examples:
+              normal:
+                summary: Normal geçiş (200)
+                value: { yeniDurum: KARGO_ALINDI, aciklama: Kurye teslim aldı }
+              iade:
+                summary: İade sagasını başlatır (202)
+                value: { yeniDurum: TESLIM_EDILMEDI, aciklama: Alıcı adreste yok }
+      responses:
+        "200":
+          description: Durum güncellendi
+          headers: { X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DurumYaniti" }
+        "202":
+          description: Durum güncellendi, iade sagası kuyruğa alındı
+          headers:
+            Location:
+              description: Saga durumunun izleneceği adres
+              schema: { type: string, example: /api/v1/kargolar/KRG-261204-26228/saga }
+            X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SagaKabulYaniti" }
+        "400": { $ref: "#/components/responses/GecersizDurum" }
+        "401": { $ref: "#/components/responses/Yetkisiz" }
+        "403": { $ref: "#/components/responses/Yasak" }
+        "404": { $ref: "#/components/responses/Bulunamadi" }
+        "409": { $ref: "#/components/responses/Cakisma" }
+        "500": { $ref: "#/components/responses/SunucuHatasi" }
+        "503": { $ref: "#/components/responses/ServisErisilemiyor" }
+
+  /api/v1/kargolar/{takipNo}/saga:
+    get:
+      tags: [Durum ve Saga]
+      summary: Kargonun son iade sagası
+      description: Giriş yapmış her rol erişebilir. `devamEdiyor` true ise birkaç saniye sonra tekrar sorulur.
+      operationId: sagaDurumu
+      security: [{ bearerAuth: [] }, { cerezAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/TakipNo"
+        - $ref: "#/components/parameters/KorelasyonId"
+      responses:
+        "200":
+          description: Saga kaydı
+          headers: { X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SagaKaydi" }
+        "401": { $ref: "#/components/responses/Yetkisiz" }
+        "404": { $ref: "#/components/responses/Bulunamadi" }
+
+  /api/v1/iadeler:
+    get:
+      tags: [İade]
+      summary: Tüm iadeler
+      description: "Rol: yalnız ADMIN."
+      operationId: iadeler
+      security: [{ bearerAuth: [] }, { cerezAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/KorelasyonId"
+      responses:
+        "200":
+          description: İadeler
+          headers: { X-Correlation-ID: { $ref: "#/components/headers/KorelasyonId" } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Iade" }
+        "401": { $ref: "#/components/responses/Yetkisiz" }
+        "403": { $ref: "#/components/responses/Yasak" }
+        "503": { $ref: "#/components/responses/ServisErisilemiyor" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "POST /api/v1/token ile alınır. Rol (ADMIN, KURYE, MUSTERI) token içindedir."
+    cerezAuth:
+      type: apiKey
+      in: cookie
+      name: jwt_token
+      description: Web ekranında giriş yapınca oluşan HttpOnly çerez. Yalnız GET uçlarında geçerlidir.
+
+  parameters:
+    TakipNo:
+      name: takipNo
+      in: path
+      required: true
+      schema: { type: string, pattern: "^KRG-\\d{6}-\\d{5}$", example: KRG-261204-26228 }
+    KorelasyonId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: İsteğe bağlı. Gönderilmezse gateway üretir (GW-...).
+      schema: { type: string, pattern: "^[A-Za-z0-9._-]{1,64}$", example: PM-1764835660000 }
+
+  headers:
+    KorelasyonId:
+      description: İsteğin korelasyon numarası (loglarda bu numarayla aranır)
+      schema: { type: string, example: GW-261204100737-A1B2C3 }
+    KargoAdresi:
+      description: Oluşturulan kargonun adresi
+      schema: { type: string, example: /api/v1/kargolar/KRG-261204-26228 }
+
+  responses:
+    GecersizIstek:
+      description: İstek gövdesi eksik ya da hatalı (GECERSIZ_ISTEK)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+    DogrulamaHatasi:
+      description: Alan doğrulaması başarısız (DOGRULAMA_HATASI); detaylar alan listesidir
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+          example:
+            hata:
+              kod: DOGRULAMA_HATASI
+              mesaj: İstekte hatalı alanlar var.
+              detaylar:
+                - { alan: gondericiAdi, mesaj: Gönderici adı zorunludur. }
+                - { alan: agirlikKg, mesaj: "Ağırlık 0,01 ile 1000 kg arasında olmalıdır." }
+            korelasyonId: GW-261204100737-A1B2C3
+            zaman: "2026-12-04T10:07:38"
+    GecersizDurum:
+      description: yeniDurum izinli değerlerden biri değil (GECERSIZ_DURUM)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+    GecersizKimlik:
+      description: Kullanıcı adı veya şifre yanlış (GECERSIZ_KIMLIK)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+    Yetkisiz:
+      description: Token yok ya da geçersiz (YETKISIZ). Yanıtta `WWW-Authenticate Bearer` başlığı vardır.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+          example:
+            hata: { kod: YETKISIZ, mesaj: "Geçerli bir token gerekli. Token: POST /api/v1/token", detaylar: null }
+            korelasyonId: GW-261204100737-A1B2C3
+            zaman: "2026-12-04T10:07:40"
+    Yasak:
+      description: Rol yetmiyor (YASAK); detaylar.rolunuz kullanıcının rolünü gösterir
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+          example:
+            hata: { kod: YASAK, mesaj: "Bu işlem için gereken rol: ADMIN", detaylar: { rolunuz: KURYE } }
+            korelasyonId: GW-261204100741-D4E5F6
+            zaman: "2026-12-04T10:07:41"
+    Bulunamadi:
+      description: Kargo ya da saga kaydı yok (BULUNAMADI)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+    Cakisma:
+      description: Teslim edilmiş ya da iptal edilmiş kargo (CAKISMA) veya servis güncellemeyi reddetti (GUNCELLENEMEDI)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+    Islenemedi:
+      description: KargoService isteği işleyemedi (ISLENEMEDI)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+    SunucuHatasi:
+      description: Beklenmeyen hata (SUNUCU_HATASI) ya da saga kuyruğa yazılamadı (SAGA_BASLATILAMADI; durum geri alınır)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+    ServisHatasi:
+      description: Arkadaki servis ya da fonksiyon beklenmeyen bir cevap verdi (SERVIS_HATASI)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+    ServisErisilemiyor:
+      description: Arkadaki WCF servisine ya da serverless fonksiyona ulaşılamadı (SERVIS_ERISILEMIYOR)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Hata" }
+
+  schemas:
+    Zaman:
+      type: string
+      description: Sunucunun yerel saati (yyyy-MM-ddTHH:mm:ss)
+      example: "2026-12-04T10:07:37"
+    KargoDurumu:
+      type: string
+      enum: [OLUSTURULDU, KARGO_ALINDI, DEPOLAMA_ALINDI, SEVKIYATTA_AKTARIM, DAGITIM_MERKEZINDE,
+             DAGITIMCIDA, TESLIM_EDILDI, TESLIM_EDILMEDI, IADE_BASLATILDI]
+    Hata:
+      type: object
+      required: [hata, korelasyonId, zaman]
+      properties:
+        hata:
+          type: object
+          required: [kod, mesaj]
+          properties:
+            kod:
+              type: string
+              enum: [GECERSIZ_ISTEK, DOGRULAMA_HATASI, GECERSIZ_DURUM, GECERSIZ_KIMLIK, YETKISIZ, YASAK,
+                     BULUNAMADI, UC_NOKTA_YOK, CAKISMA, GUNCELLENEMEDI, ISLENEMEDI, SAGA_BASLATILAMADI,
+                     SUNUCU_HATASI, SERVIS_HATASI, SERVIS_ERISILEMIYOR]
+            mesaj: { type: string }
+            detaylar:
+              nullable: true
+              description: Hataya göre alan listesi ya da nesne
+        korelasyonId: { type: string }
+        zaman: { $ref: "#/components/schemas/Zaman" }
+    SaglikYaniti:
+      type: object
+      properties:
+        durum: { type: string, enum: [UP, KISMEN] }
+        servis: { type: string }
+        zaman: { $ref: "#/components/schemas/Zaman" }
+        servisler:
+          type: array
+          description: Yalnız detay=true ise
+          items:
+            type: object
+            properties:
+              ad: { type: string }
+              adres: { type: string }
+              durum: { type: string, enum: [UP, DOWN] }
+              sureMs: { type: integer }
+    TokenIstegi:
+      type: object
+      required: [kullaniciAdi, sifre]
+      properties:
+        kullaniciAdi: { type: string }
+        sifre: { type: string, format: password }
+    TokenYaniti:
+      type: object
+      properties:
+        token: { type: string, example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9... }
+        tokenTipi: { type: string, example: Bearer }
+        rol: { type: string, enum: [ADMIN, KURYE, MUSTERI] }
+        gecerlilikSaniye: { type: integer, example: 28800 }
+    KargoIstegiV1:
+      type: object
+      required: [gondericiAdi, gondericiAdres, aliciAdi, aliciAdres, agirlikKg]
+      properties:
+        gondericiAdi: { type: string, example: Postman Gönderici }
+        gondericiAdres: { type: string, example: Sakarya Serdivan }
+        gondericiTelefon: { type: string, example: "05551112233" }
+        aliciAdi: { type: string, example: Postman Alıcı }
+        aliciAdres: { type: string, example: Ankara Çankaya }
+        aliciTelefon: { type: string, example: "05554445566" }
+        agirlikKg: { type: number, minimum: 0.01, maximum: 1000, example: 2.5 }
+        icerikAciklama: { type: string, example: Kitap }
+        beyanDegeri: { type: number, example: 150 }
+        kargoTuru: { type: string, enum: [STANDART, HIZLI, GECE], default: STANDART }
+    KargoIstegiV2:
+      allOf:
+        - $ref: "#/components/schemas/KargoIstegiV1"
+        - type: object
+          properties:
+            sigortaTutari: { type: number, example: 1000 }
+            oncelikliTeslimat: { type: boolean, default: false, example: true }
+            ozelTalimat: { type: string, example: "Kırılacak eşya, dikkatli taşıyın" }
+    KargoOlusturYanitiV1:
+      type: object
+      properties:
+        takipNo: { type: string, example: KRG-261204-26228 }
+        servisSurumu: { type: string, example: V1 }
+        kargoUcreti: { type: number, example: 25.0 }
+        tahminiTeslimTarihi: { $ref: "#/components/schemas/Zaman" }
+    KargoOlusturYanitiV2:
+      type: object
+      properties:
+        takipNo: { type: string, example: KRG-261204-67941 }
+        servisSurumu: { type: string, example: V2 }
+        kargoUcreti: { type: number, example: 56.25 }
+        sigortaPrimi: { type: number, example: 5.0 }
+        toplamUcret: { type: number, example: 61.25 }
+        oncelik: { type: string, enum: [NORMAL, ONCELIKLI] }
+        tahminiTeslimTarihi: { $ref: "#/components/schemas/Zaman" }
+    UcretYaniti:
+      type: object
+      properties:
+        kargoTuru: { type: string, example: HIZLI }
+        agirlikKg: { type: number, example: 2.5 }
+        oncelikli: { type: boolean, example: true }
+        kargoUcreti: { type: number, example: 56.25 }
+        sigortaPrimi: { type: number, example: 5 }
+        toplamUcret: { type: number, example: 61.25 }
+        tahminiTeslim: { type: string, example: 4 saat }
+        hesaplayan: { type: string, example: Cloudflare Workers (serverless) }
+        korelasyonId: { type: string, example: GW-261204120443-A1B2C3 }
+        zaman: { type: string, description: UTC (ISO 8601), example: "2026-12-04T12:04:43.952Z" }
+    KargoOzeti:
+      type: object
+      properties:
+        takipNo: { type: string, example: KRG-261204-26228 }
+        guncelDurum: { $ref: "#/components/schemas/KargoDurumu" }
+        gondericiAdi: { type: string }
+        aliciAdi: { type: string }
+        aliciAdres: { type: string }
+        olusturmaTarihi: { $ref: "#/components/schemas/Zaman" }
+        teslimEdildi: { type: boolean }
+        teslimTarihi: { type: string, nullable: true }
+        iptalEdildi: { type: boolean }
+    KargoDetayi:
+      type: object
+      properties:
+        kargo: { $ref: "#/components/schemas/KargoOzeti" }
+        durumGecmisi:
+          type: array
+          items:
+            type: object
+            properties:
+              durum: { $ref: "#/components/schemas/KargoDurumu" }
+              konum: { type: string }
+              aciklama: { type: string }
+              tarih: { $ref: "#/components/schemas/Zaman" }
+        konumOlaylari:
+          type: array
+          description: PaketService'ten gelen depo ve konum olayları
+          items:
+            type: object
+            properties:
+              olayTipi: { type: string }
+              konum: { type: string }
+              depoKodu: { type: string }
+              aciklama: { type: string }
+              olayZamani: { $ref: "#/components/schemas/Zaman" }
+        sonSaga:
+          allOf: [{ $ref: "#/components/schemas/SagaKaydi" }]
+          nullable: true
+    DurumIstegi:
+      type: object
+      required: [yeniDurum]
+      properties:
+        yeniDurum:
+          type: string
+          enum: [KARGO_ALINDI, DEPOLAMA_ALINDI, SEVKIYATTA_AKTARIM, DAGITIM_MERKEZINDE,
+                 DAGITIMCIDA, TESLIM_EDILDI, TESLIM_EDILMEDI]
+        aciklama: { type: string }
+        hataSimulasyonu:
+          type: string
+          enum: [IADE, PAKET]
+          description: Yalnız ADMIN ve yalnız TESLIM_EDILMEDI'de dikkate alınır; sagada o adımı bilerek hata verdirir (telafi testi).
+    DurumYaniti:
+      type: object
+      properties:
+        takipNo: { type: string }
+        oncekiDurum: { $ref: "#/components/schemas/KargoDurumu" }
+        yeniDurum: { $ref: "#/components/schemas/KargoDurumu" }
+    SagaKabulYaniti:
+      allOf:
+        - $ref: "#/components/schemas/DurumYaniti"
+        - type: object
+          properties:
+            saga:
+              type: object
+              properties:
+                id: { type: integer, example: 12 }
+                durum: { type: string, example: BEKLIYOR }
+                adres: { type: string, example: /api/v1/kargolar/KRG-261204-26228/saga }
+                korelasyonId: { type: string, example: PM-1764835660000 }
+    SagaKaydi:
+      type: object
+      properties:
+        id: { type: integer }
+        durum: { type: string, enum: [BEKLIYOR, ISLENIYOR, TAMAMLANDI, TELAFI_EDILDI, HATA] }
+        devamEdiyor: { type: boolean }
+        iadeNo: { type: string, nullable: true }
+        korelasyonId: { type: string }
+        oncekiKargoDurumu: { $ref: "#/components/schemas/KargoDurumu" }
+        hataSimulasyonu: { type: string, nullable: true }
+        olusturmaTarihi: { $ref: "#/components/schemas/Zaman" }
+        tamamlanmaTarihi: { type: string, nullable: true }
+        adimlar:
+          type: array
+          items:
+            type: object
+            properties:
+              tip: { type: string, enum: [BILGI, OK, UYARI, HATA, TELAFI] }
+              zaman: { $ref: "#/components/schemas/Zaman" }
+              metin: { type: string }
+    Iade:
+      type: object
+      properties:
+        iadeNo: { type: string }
+        takipNo: { type: string }
+        iadeNedeni: { type: string }
+        guncelDurum: { type: string }
+        olusturmaTarihi: { $ref: "#/components/schemas/Zaman" }
+        iadeTarihi: { type: string, nullable: true }
+        tamamlandi: { type: boolean }

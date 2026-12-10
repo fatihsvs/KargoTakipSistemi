@@ -1,0 +1,601 @@
+{
+ "info": {"name": "Kargo Takip REST API", "description": "BSM514 - KargoWeb API Gateway testleri. Önce Variables sekmesinde adminSifre ve kuryeSifre değerlerini (Current value) gir, sonra koleksiyonu Run ile sırayla çalıştır.", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+ "auth": {
+  "type": "bearer",
+  "bearer": [
+   {"key": "token", "value": "{{token}}", "type": "string"}
+  ]
+ },
+ "event": [
+  {
+   "listen": "test",
+   "script": {
+    "type": "text/javascript",
+    "exec": ["pm.test('X-Correlation-ID başlığı var', () => pm.response.to.have.header('X-Correlation-ID'));"]
+   }
+  }
+ ],
+ "variable": [
+  {"key": "baseUrl", "value": "http://localhost:45390"},
+  {"key": "adminKullanici", "value": "fatih"},
+  {"key": "adminSifre", "value": ""},
+  {"key": "kuryeKullanici", "value": "kurye1"},
+  {"key": "kuryeSifre", "value": ""},
+  {"key": "teslimEdilmisTakipNo", "value": "KRG-261202-60786"},
+  {"key": "token", "value": ""},
+  {"key": "kuryeToken", "value": ""},
+  {"key": "takipNo", "value": ""},
+  {"key": "takipNoV2", "value": ""},
+  {"key": "korelasyonId", "value": ""}
+ ],
+ "item": [
+  {
+   "name": "1 - Sağlık",
+   "auth": {"type": "noauth"},
+   "item": [
+    {
+     "name": "Sağlık kontrolü - tüm servisler (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/saglik?detay=true"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));", "pm.test('Gateway UP', () => pm.expect(j.durum).to.eql('UP'));", "pm.test('4 servis uç noktası UP', () => {", "  pm.expect(j.servisler).to.have.lengthOf(4);", "  j.servisler.forEach(s => pm.expect(s.durum, s.ad).to.eql('UP'));", "});"]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "2 - Kimlik (token)",
+   "auth": {"type": "noauth"},
+   "item": [
+    {
+     "name": "Token al - admin (200)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v1/token",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"kullaniciAdi\": \"{{adminKullanici}}\",\n  \"sifre\": \"{{adminSifre}}\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));", "pm.test('Rol ADMIN, token geldi', () => {", "  pm.expect(j.rol).to.eql('ADMIN');", "  pm.expect(j.token).to.be.a('string').and.not.empty;", "});", "pm.collectionVariables.set('token', j.token);"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Token al - kurye (200)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v1/token",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"kullaniciAdi\": \"{{kuryeKullanici}}\",\n  \"sifre\": \"{{kuryeSifre}}\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));", "pm.test('Rol KURYE', () => pm.expect(j.rol).to.eql('KURYE'));", "pm.collectionVariables.set('kuryeToken', j.token);"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Token - yanlış şifre (401)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v1/token",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"kullaniciAdi\": \"{{adminKullanici}}\",\n  \"sifre\": \"yanlis-sifre\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 401', () => pm.response.to.have.status(401));", "pm.test('hata.kod = GECERSIZ_KIMLIK', () => pm.expect(j.hata.kod).to.eql('GECERSIZ_KIMLIK'));"]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "3 - Kargo oluşturma ve sorgulama",
+   "item": [
+    {
+     "name": "Kargo oluştur v1 (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v1/kargolar",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"gondericiAdi\": \"Postman Gönderici\",\n  \"gondericiAdres\": \"Sakarya Serdivan\",\n  \"gondericiTelefon\": \"05551112233\",\n  \"aliciAdi\": \"Postman Alıcı\",\n  \"aliciAdres\": \"Ankara Çankaya\",\n  \"aliciTelefon\": \"05554445566\",\n  \"agirlikKg\": 2.5,\n  \"icerikAciklama\": \"Kitap\",\n  \"beyanDegeri\": 150,\n  \"kargoTuru\": \"STANDART\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "pm.test('Durum kodu 201', () => pm.response.to.have.status(201));",
+         "pm.test('Takip no ve V1', () => {",
+         "  pm.expect(j.takipNo).to.match(/^KRG-/);",
+         "  pm.expect(j.servisSurumu).to.eql('V1');",
+         "});",
+         "pm.test('Location başlığı yeni kargoyu gösteriyor', () =>",
+         "  pm.expect(pm.response.headers.get('Location')).to.eql('/api/v1/kargolar/' + j.takipNo));",
+         "pm.collectionVariables.set('takipNo', j.takipNo);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kargo oluştur v2 - sigortalı (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v2/kargolar",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"gondericiAdi\": \"Postman Gönderici\",\n  \"gondericiAdres\": \"Sakarya Serdivan\",\n  \"gondericiTelefon\": \"05551112233\",\n  \"aliciAdi\": \"Postman Alıcı\",\n  \"aliciAdres\": \"Ankara Çankaya\",\n  \"aliciTelefon\": \"05554445566\",\n  \"agirlikKg\": 2.5,\n  \"icerikAciklama\": \"Kitap\",\n  \"beyanDegeri\": 150,\n  \"kargoTuru\": \"HIZLI\",\n  \"sigortaTutari\": 1000,\n  \"oncelikliTeslimat\": true,\n  \"ozelTalimat\": \"Kırılacak eşya, dikkatli taşıyın\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 201', () => pm.response.to.have.status(201));", "pm.test('V2 alanları geldi', () => {", "  pm.expect(j.servisSurumu).to.eql('V2');", "  pm.expect(j).to.have.property('sigortaPrimi');", "  pm.expect(j).to.have.property('toplamUcret');", "});", "pm.collectionVariables.set('takipNoV2', j.takipNo);"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Eksik alanlarla kargo (400)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v1/kargolar",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"gondericiAdi\": \"\",\n  \"agirlikKg\": 0\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 400', () => pm.response.to.have.status(400));", "pm.test('hata.kod = DOGRULAMA_HATASI', () => pm.expect(j.hata.kod).to.eql('DOGRULAMA_HATASI'));", "pm.test('Hatalı alanlar listelendi', () => pm.expect(j.hata.detaylar).to.be.an('array').that.is.not.empty);"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kargo detayı (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/kargolar/{{takipNo}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));", "pm.test('Doğru kargo, durum OLUSTURULDU', () => {", "  pm.expect(j.kargo.takipNo).to.eql(pm.collectionVariables.get('takipNo'));", "  pm.expect(j.kargo.guncelDurum).to.eql('OLUSTURULDU');", "  pm.expect(j.durumGecmisi).to.be.an('array');", "});"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kargo listesi (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/kargolar"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));", "pm.test('Yeni kargo listede', () =>", "  pm.expect(j.some(k => k.takipNo === pm.collectionVariables.get('takipNo'))).to.be.true);"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Olmayan kargo (404)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/kargolar/KRG-000000-00000"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 404', () => pm.response.to.have.status(404));", "pm.test('hata.kod = BULUNAMADI', () => pm.expect(j.hata.kod).to.eql('BULUNAMADI'));"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ücret hesapla - serverless fonksiyon (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/ucret-hesapla?agirlikKg=2,5&kargoTuru=HIZLI&oncelikli=true&sigortaTutari=1000"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+         "pm.test('2,5 kg HIZLI öncelikli + 1000 TL sigorta = 61,25 TL', () => {",
+         "  pm.expect(j.kargoUcreti).to.eql(56.25);",
+         "  pm.expect(j.sigortaPrimi).to.eql(5);",
+         "  pm.expect(j.toplamUcret).to.eql(61.25);",
+         "});",
+         "pm.test('Hesaplamayı serverless fonksiyon yaptı', () => pm.expect(j.hesaplayan).to.include('serverless'));",
+         "pm.test('Gateway korelasyon numarası fonksiyona taşındı', () =>",
+         "  pm.expect(j.korelasyonId).to.eql(pm.response.headers.get('X-Correlation-ID')));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ücret hesapla - geçersiz ağırlık (400)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/ucret-hesapla?agirlikKg=abc&kargoTuru=STANDART"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 400', () => pm.response.to.have.status(400));", "pm.test('hata.kod = DOGRULAMA_HATASI', () => pm.expect(j.hata.kod).to.eql('DOGRULAMA_HATASI'));", "pm.test('Hatalı alan agirlikKg', () => pm.expect(j.hata.detaylar[0].alan).to.eql('agirlikKg'));"]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "4 - Durum güncelleme ve iade sagası",
+   "item": [
+    {
+     "name": "Durum: KARGO_ALINDI (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v1/kargolar/{{takipNo}}/durum",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"yeniDurum\": \"KARGO_ALINDI\",\n  \"aciklama\": \"Postman testi: kurye teslim aldı\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));", "pm.test('OLUSTURULDU -> KARGO_ALINDI', () => {", "  pm.expect(j.oncekiDurum).to.eql('OLUSTURULDU');", "  pm.expect(j.yeniDurum).to.eql('KARGO_ALINDI');", "});"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Durum: TESLIM_EDILMEDI - saga başlar (202)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"},
+       {"key": "X-Correlation-ID", "value": "{{korelasyonId}}"}
+      ],
+      "url": "{{baseUrl}}/api/v1/kargolar/{{takipNo}}/durum",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"yeniDurum\": \"TESLIM_EDILMEDI\",\n  \"aciklama\": \"Postman testi: alıcı adreste yok\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["pm.collectionVariables.set('korelasyonId', 'PM-' + Date.now());"]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "const kor = pm.collectionVariables.get('korelasyonId');",
+         "pm.test('Durum kodu 202 (kabul edildi, arka planda işlenecek)', () => pm.response.to.have.status(202));",
+         "pm.test('Saga kuyruğa yazıldı (BEKLIYOR)', () => {",
+         "  pm.expect(j.saga.id).to.be.a('number');",
+         "  pm.expect(j.saga.durum).to.eql('BEKLIYOR');",
+         "});",
+         "pm.test('Location başlığı saga adresini gösteriyor', () =>",
+         "  pm.expect(pm.response.headers.get('Location')).to.eql(j.saga.adres));",
+         "pm.test('Gönderdiğim korelasyon numarası korundu', () => {",
+         "  pm.expect(pm.response.headers.get('X-Correlation-ID')).to.eql(kor);",
+         "  pm.expect(j.saga.korelasyonId).to.eql(kor);",
+         "});"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Saga durumu - 15 sn bekleyip sorar (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/kargolar/{{takipNo}}/saga"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["// Saga arka planda 5-11 sn sürüyor; istek gönderilmeden önce 15 sn beklenir", "setTimeout(() => {}, 15000);"]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json();",
+         "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));",
+         "pm.test('Saga TAMAMLANDI, iade açıldı', () => {",
+         "  pm.expect(j.durum).to.eql('TAMAMLANDI');",
+         "  pm.expect(j.iadeNo).to.be.a('string').and.not.empty;",
+         "});",
+         "pm.test('Saga aynı korelasyon numarasıyla çalıştı', () =>",
+         "  pm.expect(j.korelasyonId).to.eql(pm.collectionVariables.get('korelasyonId')));",
+         "pm.test('Adımlar kaydedildi', () => pm.expect(j.adimlar).to.be.an('array').that.is.not.empty);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kargonun son hali - IADE_BASLATILDI (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/kargolar/{{takipNo}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));", "pm.test('Kargo IADE_BASLATILDI, son saga TAMAMLANDI', () => {", "  pm.expect(j.kargo.guncelDurum).to.eql('IADE_BASLATILDI');", "  pm.expect(j.sonSaga.durum).to.eql('TAMAMLANDI');", "});"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Geçersiz durum (400)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v1/kargolar/{{takipNoV2}}/durum",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"yeniDurum\": \"UCUYOR\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 400', () => pm.response.to.have.status(400));", "pm.test('hata.kod = GECERSIZ_DURUM', () => pm.expect(j.hata.kod).to.eql('GECERSIZ_DURUM'));", "pm.test('İzinli değerler listelendi', () => pm.expect(j.hata.detaylar.izinliDegerler).to.include('KARGO_ALINDI'));"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Teslim edilmiş kargo değiştirilemez (409)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v1/kargolar/{{teslimEdilmisTakipNo}}/durum",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"yeniDurum\": \"KARGO_ALINDI\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 409', () => pm.response.to.have.status(409));", "pm.test('hata.kod = CAKISMA', () => pm.expect(j.hata.kod).to.eql('CAKISMA'));"]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "5 - Yetki ve hata durumları",
+   "item": [
+    {
+     "name": "Token olmadan kargo oluştur (401)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {"key": "Content-Type", "value": "application/json"}
+      ],
+      "url": "{{baseUrl}}/api/v1/kargolar",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"gondericiAdi\": \"Postman Gönderici\",\n  \"gondericiAdres\": \"Sakarya Serdivan\",\n  \"gondericiTelefon\": \"05551112233\",\n  \"aliciAdi\": \"Postman Alıcı\",\n  \"aliciAdres\": \"Ankara Çankaya\",\n  \"aliciTelefon\": \"05554445566\",\n  \"agirlikKg\": 2.5,\n  \"icerikAciklama\": \"Kitap\",\n  \"beyanDegeri\": 150,\n  \"kargoTuru\": \"STANDART\"\n}",
+       "options": {
+        "raw": {"language": "json"}
+       }
+      },
+      "auth": {"type": "noauth"}
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 401', () => pm.response.to.have.status(401));", "pm.test('hata.kod = YETKISIZ', () => pm.expect(j.hata.kod).to.eql('YETKISIZ'));", "pm.test('WWW-Authenticate: Bearer', () => pm.expect(pm.response.headers.get('WWW-Authenticate')).to.eql('Bearer'));"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kurye ile iade listesi (403)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/iadeler",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {"key": "token", "value": "{{kuryeToken}}", "type": "string"}
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 403', () => pm.response.to.have.status(403));", "pm.test('hata.kod = YASAK', () => pm.expect(j.hata.kod).to.eql('YASAK'));", "pm.test('Rolüm KURYE olarak görünüyor', () => pm.expect(j.hata.detaylar.rolunuz).to.eql('KURYE'));"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Admin ile iade listesi (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/iadeler"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 200', () => pm.response.to.have.status(200));", "pm.test('Sagada açılan iade listede', () =>", "  pm.expect(j.some(i => i.takipNo === pm.collectionVariables.get('takipNo'))).to.be.true);"]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tanımsız adres (404)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/v1/olmayan",
+      "auth": {"type": "noauth"}
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": ["const j = pm.response.json();", "pm.test('Durum kodu 404', () => pm.response.to.have.status(404));", "pm.test('hata.kod = UC_NOKTA_YOK', () => pm.expect(j.hata.kod).to.eql('UC_NOKTA_YOK'));"]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+# Kargo ve Paket Takip Sistemi - Windows konteynerleri
+#
+# Gereken : Windows 10/11 veya Windows Server 2022 üzerinde Docker, "Windows containers" modunda.
+#           (.NET Framework 4.x ve WCF yalnız Windows konteynerinde çalışır.)
+# Çalıştır: çözüm klasöründe  ->  docker compose -f docker/docker-compose.yml up --build
+# Adresler: http://localhost:45390/Kargo/Login  ve  http://localhost:45390/api/v1/saglik?detay=true
+#           (Portlar IIS Express ile aynıdır; ikisi aynı anda çalıştırılmaz.)
+#
+# Dış bağımlılıklar konteynerde DEĞİLDİR:
+#   - Veritabanı : servisler Web.config'teki "KargoDb" bağlantısıyla mevcut SQL Server'a bağlanır
+#                  (proje yeni veritabanı açmadan, ayrı tablolarla çalışır).
+#   - RabbitMQ   : bulutta (CloudAMQP), adres KargoWeb Web.config "RabbitMqAdresi". Ulaşılamazsa iade sagası
+#                  veritabanındaki SagaKuyrugu tablosunu yedek kuyruk olarak kullanır.
+#   - Serverless : ücret fonksiyonu Cloudflare Workers'ta, adres KargoWeb Web.config "UcretFonksiyonuAdresi".
+
+name: kargo-takip
+
+services:
+
+  kargoservice:
+    build:
+      context: ..
+      dockerfile: KargoService/Dockerfile
+    image: kargotakip/kargoservice:1.0
+    ports:
+      - "45595:80"
+    volumes:
+      - type: volume
+        source: loglar
+        target: C:\uygulama\Logs
+
+  paketservice:
+    build:
+      context: ..
+      dockerfile: PaketService/Dockerfile
+    image: kargotakip/paketservice:1.0
+    ports:
+      - "45039:80"
+    volumes:
+      - type: volume
+        source: loglar
+        target: C:\uygulama\Logs
+
+  iadeservice:
+    build:
+      context: ..
+      dockerfile: IadeService/Dockerfile
+    image: kargotakip/iadeservice:1.0
+    ports:
+      - "45264:80"
+    volumes:
+      - type: volume
+        source: loglar
+        target: C:\uygulama\Logs
+
+  kargoweb:
+    build:
+      context: ..
+      dockerfile: KargoWeb/Dockerfile
+    image: kargotakip/kargoweb:1.0
+    ports:
+      - "45390:80"
+    depends_on:
+      - kargoservice
+      - paketservice
+      - iadeservice
+    volumes:
+      - type: volume
+        source: loglar
+        target: C:\uygulama\Logs
+    # Gateway'in kendi sağlık ucu: üç servis de ayaktaysa 200, değilse 503 döner
+    healthcheck:
+      test: ["CMD", "powershell", "-Command",
+             "try { Invoke-WebRequest -UseBasicParsing http://localhost/api/v1/saglik?detay=true | Out-Null; exit 0 } catch { exit 1 }"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  # Merkezi log klasörü: dört konteyner de buraya yazar, admin "Loglar" ekranı hepsini birlikte görür
+  loglar:
